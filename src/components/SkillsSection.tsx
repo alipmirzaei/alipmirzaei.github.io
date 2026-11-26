@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { Settings2, CheckCircle2, ChevronRight, Terminal, BarChart2, ShieldCheck, Layers } from 'lucide-react';
-import { ScrambleSpan } from './ScrambleSpan';
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  Code2,
+  Folder,
+  FolderOpen,
+  Layers,
+  ShieldCheck,
+} from 'lucide-react';
 import { cyberAudio } from '../utils/audio';
-import { TECH_STACK } from '../data/portfolioData';
+import { BIO_DATA, TECH_STACK } from '../data/portfolioData';
 
 export const SkillsSection: React.FC = () => {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -15,19 +23,44 @@ export const SkillsSection: React.FC = () => {
   return (
     <section
       id="skills"
-      className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-24 section-separator"
+      className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 border-t border-[#21262d]"
     >
       {/* Section Header */}
-      <div className="font-mono text-[18px] sm:text-[20px] md:text-[24px] text-[#00ff41] mb-8 md:mb-12 flex items-center gap-3 md:gap-4 persistent-glitch">
-        <Settings2 className="w-6 h-6 text-[#00ff41]" />
-        <h2 className="font-bold tracking-tight">
-          <ScrambleSpan text="CORE SKILLS & TECHNICAL STACK" />
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div className="flex items-center gap-2.5">
+          <Code2 className="w-5 h-5 text-[#58a6ff]" aria-hidden="true" />
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#f0f6fc]">
+            Core Skills &amp; Technical Stack
+          </h2>
+        </div>
+        <span className="text-xs font-mono text-[#9198a1] bg-[#161b22] border border-[#30363d] px-2.5 py-1 rounded-full">
+          {TECH_STACK.length} Domains
+        </span>
       </div>
 
-      {/* Main Core Skills Cyber Card */}
-      <div className="cyber-card p-4 sm:p-6 md:p-8 font-mono text-[12px] md:text-[14px]">
-        <div className="flex flex-col gap-3">
+      {/* GitHub Repository File-Tree Styled Stack Table */}
+      <div className="rounded-md border border-[#30363d] bg-[#0d1117] overflow-hidden">
+        {/* Repo Table Header Bar */}
+        <div className="bg-[#161b22] border-b border-[#30363d] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2.5 text-[#f0f6fc]">
+            <img
+              src="assets/avatar.jpg"
+              alt={BIO_DATA.name}
+              width={20}
+              height={20}
+              className="w-5 h-5 rounded-full object-cover border border-[#30363d]"
+            />
+            <span className="font-semibold">{BIO_DATA.githubUsername}</span>
+            <span className="text-[#9198a1]">core-stack · click a domain to inspect competencies</span>
+          </div>
+          <span className="inline-flex items-center gap-1.5 text-[#3fb950] font-medium">
+            <CheckCircle2 size={14} />
+            <span>Active &amp; Verified</span>
+          </span>
+        </div>
+
+        {/* Stack Category Rows */}
+        <div className="divide-y divide-[#21262d]">
           {TECH_STACK.map((skill) => {
             const isExpanded = activeCategory === skill.id;
             return (
@@ -35,51 +68,59 @@ export const SkillsSection: React.FC = () => {
                 key={skill.id}
                 id={`skill-row-${skill.id}`}
                 onMouseEnter={() => cyberAudio.playHover()}
-                className={`border border-[#353534] transition-all ${
-                  isExpanded ? 'bg-[#1c1b1b] border-[#00ff41]/50 p-4' : 'bg-[#0e0e0e]/80 hover:border-[#00ff41]/40 hover:bg-[#151515] p-3 sm:p-4'
+                className={`transition-colors ${
+                  isExpanded ? 'bg-[#161b22]/70' : 'hover:bg-[#161b22]/50'
                 }`}
               >
-                <div
+                <button
+                  type="button"
                   onClick={() => handleRowClick(skill.id)}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-6 items-center cursor-pointer group"
+                  aria-expanded={isExpanded}
+                  aria-controls={`skill-panel-${skill.id}`}
+                  className="w-full text-left px-4 sm:px-5 py-3.5 grid grid-cols-1 lg:grid-cols-12 gap-3 lg:gap-4 items-center cursor-pointer group"
                 >
-                  {/* Category Title Column (4 cols on desktop) */}
-                  <div className="lg:col-span-4 flex items-center gap-2">
-                    <ChevronRight
-                      size={15}
-                      className={`text-[#00ff41] transition-transform duration-200 shrink-0 ${
-                        isExpanded ? 'rotate-90 text-[#00f3ff]' : 'group-hover:translate-x-1'
-                      }`}
-                    />
-                    <span className="text-[#00f3ff] font-mono font-bold group-hover:text-[#00ff41] transition-colors text-[13px] md:text-[14px]">
-                      <ScrambleSpan text={skill.title} />
+                  {/* Category Name Column */}
+                  <div className="lg:col-span-4 flex items-center gap-2.5 min-w-0">
+                    {isExpanded ? (
+                      <FolderOpen size={16} className="text-[#58a6ff] shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Folder size={16} className="text-[#58a6ff]/80 group-hover:text-[#58a6ff] shrink-0" aria-hidden="true" />
+                    )}
+                    <span className="text-[14px] font-semibold text-[#f0f6fc] group-hover:text-[#58a6ff] group-hover:underline transition-colors truncate">
+                      {skill.title}
                     </span>
                   </div>
 
-                  {/* Skills / Tech List Column (7 cols on desktop) */}
-                  <div className="lg:col-span-7 text-[#8e9c8b] group-hover:text-[#e5e2e1] transition-colors font-sans text-[13px] md:text-[14px] flex flex-wrap items-center gap-x-2 gap-y-1">
+                  {/* Tech Stack Items Summary */}
+                  <div className="lg:col-span-7 flex flex-wrap items-center gap-1.5">
                     {skill.items.map((item, idx) => (
-                      <span key={idx} className="inline-flex items-center">
-                        <span className="text-[#c8d6c5]">{item}</span>
-                        {idx < skill.items.length - 1 && (
-                          <span className="text-[#555555] ml-2 select-none">•</span>
-                        )}
+                      <span
+                        key={idx}
+                        className="text-xs px-2 py-0.5 rounded-md bg-[#21262d]/80 text-[#c9d1d9] border border-[#30363d]"
+                      >
+                        {item}
                       </span>
                     ))}
                   </div>
 
-                  {/* Action Trigger Column (1 col on desktop) */}
-                  <div className="lg:col-span-1 flex items-center justify-end font-mono text-[11px] text-[#00ff41]/70 group-hover:text-[#00ff41]">
-                    <span className="px-2.5 py-0.5 border border-[#353534] group-hover:border-[#00ff41]/50 bg-[#121212] transition-colors">
-                      {isExpanded ? 'CLOSE' : 'DETAILS'}
-                    </span>
+                  {/* Expand Trigger Label */}
+                  <div className="lg:col-span-1 flex items-center justify-end gap-1 text-xs font-medium text-[#9198a1] group-hover:text-[#f0f6fc]">
+                    <span>{isExpanded ? 'Hide' : 'Details'}</span>
+                    {isExpanded ? (
+                      <ChevronDown size={14} aria-hidden="true" />
+                    ) : (
+                      <ChevronRight size={14} aria-hidden="true" />
+                    )}
                   </div>
-                </div>
+                </button>
 
-                {/* Expanded Skill Telemetry Details */}
+                {/* Expanded Competency Panel */}
                 {isExpanded && (
-                  <div className="mt-4 pt-4 border-t border-[#353534]/80 animate-in fade-in duration-200">
-                    <p className="text-[#b9ccb2] font-sans text-[13px] mb-4">
+                  <div
+                    id={`skill-panel-${skill.id}`}
+                    className="px-4 sm:px-5 pb-5 pt-3 border-t border-[#21262d] bg-[#0d1117]/70"
+                  >
+                    <p className="text-[13px] sm:text-[14px] text-[#9198a1] mb-4 max-w-[75ch]">
                       {skill.description}
                     </p>
 
@@ -87,20 +128,24 @@ export const SkillsSection: React.FC = () => {
                       {skill.skills.map((detail, idx) => (
                         <div
                           key={idx}
-                          className="bg-[#0a0a0a] border border-[#353534] p-3 flex flex-col gap-2"
+                          className="rounded-md bg-[#161b22] border border-[#30363d] p-3.5 flex flex-col gap-2"
                         >
-                          <div className="flex justify-between items-center text-[11px]">
-                            <span className="text-[#e5e2e1] font-mono">{detail.name}</span>
-                            <span className="text-[#00f3ff] text-[10px] border border-[#00f3ff]/40 px-1.5 py-0.5 bg-[#121212]">
+                          <div className="flex justify-between items-center gap-2 text-xs">
+                            <span className="text-[#f0f6fc] font-medium">{detail.name}</span>
+                            <span className="font-mono text-[10px] font-semibold text-[#58a6ff] bg-[#388bfd]/15 border border-[#388bfd]/30 px-2 py-0.5 rounded-full shrink-0">
                               {detail.tag}
                             </span>
                           </div>
-                          {/* Visual Benchmark Bar */}
-                          <div className="w-full bg-[#1c1b1b] h-1.5 overflow-hidden">
-                            <div
-                              className="bg-[#00ff41] h-full transition-all duration-700"
-                              style={{ width: `${detail.level}%` }}
-                            />
+                          <div className="flex items-center gap-2.5">
+                            <div className="flex-1 bg-[#21262d] h-1.5 rounded-full overflow-hidden">
+                              <div
+                                className="bg-[#1f6feb] h-full rounded-full transition-all duration-500"
+                                style={{ width: `${detail.level}%` }}
+                              />
+                            </div>
+                            <span className="font-mono text-[11px] text-[#9198a1] tabular-nums w-8 text-right">
+                              {detail.level}%
+                            </span>
                           </div>
                         </div>
                       ))}
@@ -112,23 +157,16 @@ export const SkillsSection: React.FC = () => {
           })}
         </div>
 
-        {/* Operational Status Footer Bar */}
-        <div className="mt-6 md:mt-8 pt-4 border-t border-[#353534] flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-[#00ff41] text-[11px] md:text-[13px]">
-            <CheckCircle2 size={16} className="text-[#00ff41]" />
-            <span className="font-bold tracking-wide">
-              <ScrambleSpan text="STATUS: ACTIVE & VERIFIED" delay={400} />
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4 text-[11px] text-[#666666]">
-            <span className="flex items-center gap-1">
-              <Layers size={13} className="text-[#00f3ff]" /> 4 SKILL CATEGORIES
-            </span>
-            <span className="hidden sm:flex items-center gap-1">
-              <ShieldCheck size={13} className="text-[#00ff41]" /> REPRODUCIBLE CODE
-            </span>
-          </div>
+        {/* Bottom Repo Metadata Strip */}
+        <div className="bg-[#161b22] border-t border-[#30363d] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-[#9198a1]">
+          <span className="inline-flex items-center gap-1.5">
+            <Layers size={13} className="text-[#58a6ff]" />
+            <span>4 skill categories · ML, PEFT/Agents, Time-Series &amp; Algorithms</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck size={13} className="text-[#3fb950]" />
+            <span>Reproducible Research Code</span>
+          </span>
         </div>
       </div>
     </section>

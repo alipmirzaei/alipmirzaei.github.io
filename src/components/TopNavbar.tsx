@@ -1,7 +1,18 @@
 import React, { useState, useEffect } from 'react';
-import { Mail, Menu, X, Terminal, Volume2, VolumeX, Sparkles } from 'lucide-react';
-import { ScrambleSpan } from './ScrambleSpan';
+import {
+  BookOpen,
+  Code2,
+  FlaskConical,
+  GraduationCap,
+  Mail,
+  Menu,
+  Terminal,
+  Volume2,
+  VolumeX,
+  X,
+} from 'lucide-react';
 import { cyberAudio } from '../utils/audio';
+import { ACADEMIC_HISTORY, FEATURED_REPOSITORIES, TECH_STACK } from '../data/portfolioData';
 
 interface TopNavbarProps {
   onOpenContact: () => void;
@@ -18,18 +29,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
 }) => {
   const [activeSection, setActiveSection] = useState('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-
       const sections = ['home', 'skills', 'projects', 'academic', 'contact'];
       for (const section of sections) {
         const el = document.getElementById(section);
         if (el) {
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 120 && rect.bottom >= 120) {
+          if (rect.top <= 140 && rect.bottom >= 140) {
             setActiveSection(section);
             break;
           }
@@ -37,16 +45,16 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const navItems = [
-    { id: 'home', label: 'HOME' },
-    { id: 'skills', label: 'SKILLS' },
-    { id: 'projects', label: 'RESEARCH' },
-    { id: 'academic', label: 'ACADEMIC' },
-    { id: 'contact', label: 'CONTACT' },
+    { id: 'home', label: 'Overview', icon: BookOpen },
+    { id: 'skills', label: 'Stack', count: TECH_STACK.length, icon: Code2 },
+    { id: 'projects', label: 'Repositories', count: FEATURED_REPOSITORIES.length, icon: FlaskConical },
+    { id: 'academic', label: 'Academic', count: ACADEMIC_HISTORY.length, icon: GraduationCap },
+    { id: 'contact', label: 'Contact', icon: Mail },
   ];
 
   const handleNavClick = (id: string) => {
@@ -59,173 +67,217 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({
   };
 
   return (
-    <>
-      <nav
-        id="main-navbar"
-        className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-          scrolled
-            ? 'bg-[#131313]/95 backdrop-blur-md border-b border-[#353534] shadow-[0_4px_20px_rgba(0,0,0,0.7)]'
-            : 'bg-[#131313]/85 backdrop-blur-sm border-b border-[#353534]/60'
-        }`}
-      >
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-8 lg:px-12 flex justify-between items-center h-16">
-          {/* Logo / Brand Header */}
-          <a
-            href="#home"
-            onClick={(e) => {
-              e.preventDefault();
-              handleNavClick('home');
-            }}
-            className="flex items-center gap-2.5 group cursor-pointer shrink-0 min-w-0"
-          >
-            <span className="w-2 h-2 rounded-full bg-[#00ff41] animate-pulse shrink-0 shadow-[0_0_8px_#00ff41]" />
-            <span className="font-mono text-[14px] sm:text-[16px] font-bold text-[#e5e2e1] tracking-wider group-hover:text-[#00ff41] transition-colors truncate">
-              ALI MIRZAEI
+    <header
+      id="main-navbar"
+      className="sticky top-0 z-40 w-full bg-[#010409]/95 backdrop-blur-md border-b border-[#30363d]"
+    >
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-16 gap-3">
+        {/* GitHub-style Identity Breadcrumb */}
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            handleNavClick('home');
+          }}
+          onMouseEnter={() => cyberAudio.playHover()}
+          className="flex items-center gap-2.5 shrink-0 min-w-0 group rounded-md py-1 px-1.5 -ml-1.5 hover:bg-[#161b22] transition-colors"
+        >
+          <img
+            src="assets/avatar.jpg"
+            alt="Ali Mirzaei"
+            width={28}
+            height={28}
+            className="w-7 h-7 rounded-full object-cover border border-[#30363d] shrink-0"
+          />
+          <div className="flex items-center gap-1.5 text-[14px] truncate">
+            <span className="font-semibold text-[#f0f6fc] group-hover:text-[#58a6ff] transition-colors">
+              alipmirzaei
             </span>
-          </a>
-
-          {/* Desktop Navigation Items */}
-          <div className="hidden lg:flex items-center gap-6 xl:gap-8 font-mono text-[12px] font-semibold tracking-wider">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
-                <button
-                  key={item.id}
-                  id={`nav-link-${item.id}`}
-                  onClick={() => handleNavClick(item.id)}
-                  onMouseEnter={() => cyberAudio.playHover()}
-                  className={`py-1 border-b-2 transition-all duration-200 cursor-pointer ${
-                    isActive
-                      ? 'text-[#00ff41] border-[#00ff41] drop-shadow-[0_0_6px_rgba(0,255,65,0.5)] font-bold'
-                      : 'text-[#8e9c8b] border-transparent hover:text-[#e5e2e1] hover:border-[#00ff41]/40'
-                  }`}
-                >
-                  <ScrambleSpan text={item.label} />
-                </button>
-              );
-            })}
+            <span className="text-[#9198a1] hidden sm:inline">/</span>
+            <span className="text-[#9198a1] font-normal hidden sm:inline truncate">
+              portfolio
+            </span>
           </div>
+        </a>
 
-          {/* Right Action Icons & Controls Toolbar */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            {/* Audio FX Toggle */}
-            <button
-              id="sound-toggle-btn"
-              onClick={() => {
-                onToggleSound();
-                cyberAudio.playToggle(!soundEnabled);
-              }}
-              onMouseEnter={() => cyberAudio.playHover()}
-              title={soundEnabled ? 'Audio FX: ON (Click to Mute)' : 'Audio FX: MUTED (Click to Enable)'}
-              aria-label="Toggle Sound Effects"
-              className={`h-8 w-8 sm:h-9 sm:w-9 flex items-center justify-center border transition-all cursor-pointer ${
-                soundEnabled
-                  ? 'bg-[#1c1b1b] border-[#00ff41]/40 text-[#00ff41] hover:border-[#00ff41] hover:bg-[#00ff41]/10'
-                  : 'bg-[#131313] border-[#353534] text-[#666666] hover:text-[#b9ccb2] hover:border-[#555555]'
-              }`}
-            >
-              {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-            </button>
+        {/* GitHub Underline Tab Navigation (Desktop) */}
+        <nav aria-label="Primary sections" className="hidden lg:flex items-center gap-1 h-full">
+          {navItems.map((item) => {
+            const isActive = activeSection === item.id;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                id={`nav-link-${item.id}`}
+                onClick={() => handleNavClick(item.id)}
+                onMouseEnter={() => cyberAudio.playHover()}
+                className={`relative h-full px-3 flex items-center gap-2 text-[14px] transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-[#f0f6fc] font-semibold'
+                    : 'text-[#9198a1] hover:text-[#f0f6fc] font-medium'
+                }`}
+              >
+                <Icon
+                  size={15}
+                  className={isActive ? 'text-[#f0f6fc]' : 'text-[#9198a1]'}
+                  aria-hidden="true"
+                />
+                <span>{item.label}</span>
+                {item.count !== undefined && (
+                  <span className="px-1.5 py-0.5 text-[11px] font-medium leading-none rounded-full bg-[#21262d] text-[#f0f6fc] border border-[#30363d]">
+                    {item.count}
+                  </span>
+                )}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-0 left-1 right-1 h-[2px] rounded-t bg-[#58a6ff]"
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-            {/* Terminal CLI Trigger (Desktop & Tablet) */}
-            <button
-              id="terminal-cli-trigger-btn"
-              onClick={() => {
-                cyberAudio.playTerminalOpen();
-                onOpenTerminal();
-              }}
-              onMouseEnter={() => cyberAudio.playHover()}
-              className="hidden md:flex h-8 sm:h-9 items-center gap-1.5 font-mono text-[11px] font-medium text-[#00f3ff] hover:text-[#00ff41] bg-[#1c1b1b] border border-[#00f3ff]/40 hover:border-[#00ff41] px-3 transition-all cyber-button cursor-pointer"
-              title="Launch Terminal CLI (~ / CMD+K)"
-            >
-              <Terminal size={13} className="text-[#00f3ff]" />
-              <span>CLI</span>
-            </button>
+        {/* Right Controls Toolbar */}
+        <div className="flex items-center gap-2 shrink-0">
+          {/* Audio Toggle */}
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            onClick={() => {
+              onToggleSound();
+              cyberAudio.playToggle(!soundEnabled);
+            }}
+            onMouseEnter={() => cyberAudio.playHover()}
+            title={soundEnabled ? 'Sound FX: On (Click to Mute)' : 'Sound FX: Muted (Click to Enable)'}
+            aria-label={soundEnabled ? 'Mute sound effects' : 'Enable sound effects'}
+            aria-pressed={soundEnabled}
+            className={`h-8 w-8 flex items-center justify-center rounded-md border transition-colors cursor-pointer ${
+              soundEnabled
+                ? 'bg-[#161b22] border-[#30363d] text-[#58a6ff] hover:border-[#8b949e] hover:bg-[#21262d]'
+                : 'bg-[#0d1117] border-[#30363d] text-[#9198a1] hover:text-[#f0f6fc] hover:bg-[#161b22]'
+            }`}
+          >
+            {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+          </button>
 
-            {/* Get In Touch Primary CTA */}
-            <button
-              id="header-contact-btn"
-              onClick={() => {
-                cyberAudio.playClick();
-                onOpenContact();
-              }}
-              className="hidden sm:flex h-8 sm:h-9 font-mono text-[11px] sm:text-[12px] font-bold text-[#000000] bg-[#00ff41] hover:bg-[#72ff70] border border-[#00ff41] px-3.5 sm:px-4 items-center gap-1.5 cyber-button cursor-pointer transition-colors shadow-[0_0_12px_rgba(0,255,65,0.25)]"
-            >
-              <Mail size={13} />
-              <span>GET IN TOUCH</span>
-            </button>
+          {/* Command / Terminal Trigger */}
+          <button
+            type="button"
+            id="terminal-cli-trigger-btn"
+            onClick={() => {
+              cyberAudio.playTerminalOpen();
+              onOpenTerminal();
+            }}
+            onMouseEnter={() => cyberAudio.playHover()}
+            className="hidden md:inline-flex h-8 items-center gap-2 text-[12px] font-medium text-[#9198a1] hover:text-[#f0f6fc] bg-[#0d1117] hover:bg-[#161b22] border border-[#30363d] hover:border-[#8b949e] rounded-md px-2.5 transition-colors cursor-pointer"
+            title="Launch Interactive Terminal (~)"
+          >
+            <Terminal size={13} className="text-[#58a6ff]" />
+            <span>Terminal</span>
+            <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#21262d] text-[#9198a1] border border-[#30363d]">
+              ~
+            </kbd>
+          </button>
 
-            {/* Mobile Menu Hamburger */}
-            <button
-              id="mobile-menu-toggle-btn"
-              onClick={() => {
-                cyberAudio.playClick();
-                setMobileMenuOpen(!mobileMenuOpen);
-              }}
-              className="lg:hidden h-8 w-8 text-[#00ff41] hover:bg-[#353534]/50 border border-[#353534] active:bg-[#00ff41]/20 cursor-pointer flex items-center justify-center transition-colors"
-              aria-label="Toggle Navigation Menu"
-            >
-              {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
-            </button>
-          </div>
+          {/* Primary Contact Action */}
+          <button
+            type="button"
+            id="header-contact-btn"
+            onClick={() => {
+              cyberAudio.playClick();
+              onOpenContact();
+            }}
+            onMouseEnter={() => cyberAudio.playHover()}
+            className="hidden sm:inline-flex h-8 px-3 gh-btn-primary text-[13px]"
+          >
+            <Mail size={14} />
+            <span>Contact</span>
+          </button>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            type="button"
+            id="mobile-menu-toggle-btn"
+            onClick={() => {
+              cyberAudio.playClick();
+              setMobileMenuOpen(!mobileMenuOpen);
+            }}
+            className="lg:hidden h-8 w-8 rounded-md border border-[#30363d] bg-[#161b22] text-[#f0f6fc] hover:bg-[#21262d] flex items-center justify-center cursor-pointer transition-colors"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileMenuOpen}
+          >
+            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+          </button>
         </div>
-      </nav>
+      </div>
 
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <div
           id="mobile-nav-drawer"
-          className="fixed top-16 left-0 w-full bg-[#131313]/98 backdrop-blur-xl border-b border-[#00ff41]/40 z-40 p-5 flex flex-col gap-3 font-mono shadow-[0_15px_30px_rgba(0,0,0,0.8)] lg:hidden animate-in slide-in-from-top duration-200 max-h-[calc(100vh-4rem)] overflow-y-auto"
+          className="lg:hidden border-t border-[#30363d] bg-[#0d1117] px-4 py-4 space-y-3 shadow-2xl max-h-[calc(100vh-4rem)] overflow-y-auto"
         >
-          <div className="text-[11px] text-[#00f3ff] border-b border-[#353534] pb-2 flex items-center justify-between">
-            <span>&gt; DIRECTORY_NAVIGATION</span>
-            <span className="flex items-center gap-1 text-[#00ff41]">
-              <Sparkles size={12} /> ONLINE
-            </span>
+          <div className="flex flex-col gap-1">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`w-full text-left py-2.5 px-3 rounded-md text-[14px] flex items-center justify-between min-h-[44px] transition-colors cursor-pointer ${
+                    isActive
+                      ? 'bg-[#161b22] text-[#f0f6fc] font-semibold border border-[#30363d]'
+                      : 'text-[#9198a1] hover:text-[#f0f6fc] hover:bg-[#161b22]/60'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon size={15} className={isActive ? 'text-[#58a6ff]' : 'text-[#9198a1]'} />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.count !== undefined && (
+                    <span className="px-2 py-0.5 text-[11px] rounded-full bg-[#21262d] text-[#9198a1] border border-[#30363d]">
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex flex-col gap-2 text-[14px]">
-            {navItems.map((item) => (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`text-left py-2.5 px-3 border-l-2 transition-colors cursor-pointer flex items-center justify-between min-h-[44px] ${
-                  activeSection === item.id
-                    ? 'border-[#00ff41] bg-[#00ff41]/10 text-[#00ff41] font-bold'
-                    : 'border-transparent text-[#b9ccb2] hover:text-[#00ff41] hover:bg-[#201f1f]'
-                }`}
-              >
-                <span>{item.label}</span>
-                <span className="text-[10px] text-[#666666] font-mono">&gt;&gt;</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="pt-3 border-t border-[#353534] flex flex-col gap-2.5">
+          <div className="pt-3 border-t border-[#30363d] flex flex-col gap-2">
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
+                cyberAudio.playClick();
                 onOpenContact();
               }}
-              className="w-full py-3 bg-[#00ff41] text-[#000000] font-mono text-[12px] font-bold flex items-center justify-center gap-2 cyber-button cursor-pointer min-h-[44px]"
+              className="w-full py-2.5 gh-btn-primary min-h-[44px]"
             >
               <Mail size={15} />
-              <span>GET IN TOUCH / SEND MESSAGE</span>
+              <span>Contact / Send Message</span>
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
+                cyberAudio.playTerminalOpen();
                 onOpenTerminal();
               }}
-              className="w-full py-2.5 bg-[#1c1b1b] border border-[#00f3ff]/50 text-[#00f3ff] font-mono text-[12px] flex items-center justify-center gap-2 cyber-button cursor-pointer min-h-[44px]"
+              className="w-full py-2.5 gh-btn min-h-[44px]"
             >
-              <Terminal size={14} />
-              <span>LAUNCH TERMINAL CLI</span>
+              <Terminal size={15} className="text-[#58a6ff]" />
+              <span>Open Terminal CLI</span>
             </button>
           </div>
         </div>
       )}
-    </>
+    </header>
   );
 };

@@ -11,7 +11,7 @@ import { cyberAudio } from './utils/audio';
 
 export function App() {
   const [terminalOpen, setTerminalOpen] = useState(false);
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(cyberAudio.enabled);
 
   // Global hotkey: ~ or ` to toggle Terminal CLI
   useEffect(() => {
@@ -50,8 +50,8 @@ export function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#131313] text-[#e5e2e1] overflow-x-hidden selection:bg-[#00ff41] selection:text-[#000000]">
-      {/* Primary Fixed Top Navigation Bar */}
+    <div className="relative min-h-screen bg-[#0d1117] text-[#f0f6fc] overflow-x-hidden flex flex-col">
+      {/* GitHub Global Header */}
       <TopNavbar
         onOpenContact={handleOpenContact}
         onOpenTerminal={() => setTerminalOpen(true)}
@@ -59,28 +59,19 @@ export function App() {
         onToggleSound={handleToggleSound}
       />
 
-      {/* Main Page Layout Flow */}
-      <main className="relative z-10 flex flex-col">
-        {/* Hero Banner Section */}
+      {/* Main Single-Column Page Flow */}
+      <main className="relative z-10 flex-1 flex flex-col">
         <HeroSection onOpenTerminal={() => setTerminalOpen(true)} />
-
-        {/* /DIR/01_CORE_SKILLS */}
         <SkillsSection />
-
-        {/* /DIR/02_RESEARCH_PROJECTS */}
         <ProjectsSection />
-
-        {/* /DIR/03_ACADEMIC_TRACK */}
         <AcademicSection />
-
-        {/* /DIR/04_GET_IN_TOUCH */}
         <ContactSection onOpenTerminal={() => setTerminalOpen(true)} />
       </main>
 
-      {/* Page Footer */}
+      {/* GitHub-Style Footer */}
       <Footer onOpenTerminal={() => setTerminalOpen(true)} />
 
-      {/* Interactive Terminal CLI Overlay */}
+      {/* Native <dialog> Interactive Terminal CLI */}
       <TerminalModal
         isOpen={terminalOpen}
         onClose={() => setTerminalOpen(false)}

@@ -1,6 +1,5 @@
 import React from 'react';
-import { ChevronUp, Github, Linkedin, Send, Mail, Globe, Terminal, Shield } from 'lucide-react';
-import { ScrambleSpan } from './ScrambleSpan';
+import { ArrowUp, Github, Linkedin, Mail, Send, Terminal } from 'lucide-react';
 import { cyberAudio } from '../utils/audio';
 import { BIO_DATA } from '../data/portfolioData';
 
@@ -15,26 +14,33 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTerminal }) => {
   };
 
   return (
-    <footer className="w-full border-t border-[#353534] bg-[#0e0e0e] text-[#666666] font-mono text-[11px] md:text-[12px] py-8">
-      <div className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-16 flex flex-col md:flex-row justify-between items-center gap-4">
-        {/* Simple & Professional Copyright notice */}
-        <div className="text-[#8e9c8b] flex items-center gap-2">
-          <span>&copy; {new Date().getFullYear()} Ali Mirzaei</span>
-          <span className="text-[#666666]">|</span>
-          <span className="text-[#b9ccb2]">AI &amp; Data Science Researcher</span>
+    <footer className="w-full border-t border-[#30363d] bg-[#0d1117] text-[#9198a1] text-xs py-8 mt-8">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4">
+        {/* Identity & Copyright */}
+        <div className="flex items-center gap-2.5">
+          <img
+            src="assets/avatar.jpg"
+            alt="Ali Mirzaei"
+            width={22}
+            height={22}
+            className="w-5 h-5 rounded-full object-cover border border-[#30363d]"
+          />
+          <span>&copy; {new Date().getFullYear()} {BIO_DATA.name}</span>
+          <span className="text-[#30363d]" aria-hidden="true">·</span>
+          <span>AI &amp; Data Science Researcher</span>
         </div>
 
-        {/* Social Links (without Website) */}
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 text-[#b9ccb2]">
+        {/* Social Links */}
+        <div className="flex flex-wrap items-center justify-center gap-5">
           <a
             href={BIO_DATA.emailUrl}
             onClick={() => cyberAudio.playClick()}
             onMouseEnter={() => cyberAudio.playHover()}
-            className="hover:text-[#00ff41] transition-colors flex items-center gap-1.5"
+            className="hover:text-[#58a6ff] transition-colors inline-flex items-center gap-1.5"
             title="Send Email"
           >
             <Mail size={13} />
-            <ScrambleSpan text="EMAIL" />
+            <span>Email</span>
           </a>
 
           <a
@@ -43,10 +49,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTerminal }) => {
             rel="noopener noreferrer"
             onClick={() => cyberAudio.playClick()}
             onMouseEnter={() => cyberAudio.playHover()}
-            className="hover:text-[#00ff41] transition-colors flex items-center gap-1.5"
+            className="hover:text-[#58a6ff] transition-colors inline-flex items-center gap-1.5"
           >
             <Github size={13} />
-            <ScrambleSpan text="GITHUB" />
+            <span>GitHub</span>
           </a>
 
           <a
@@ -55,10 +61,10 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTerminal }) => {
             rel="noopener noreferrer"
             onClick={() => cyberAudio.playClick()}
             onMouseEnter={() => cyberAudio.playHover()}
-            className="hover:text-[#00ff41] transition-colors flex items-center gap-1.5"
+            className="hover:text-[#58a6ff] transition-colors inline-flex items-center gap-1.5"
           >
             <Linkedin size={13} />
-            <ScrambleSpan text="LINKEDIN" />
+            <span>LinkedIn</span>
           </a>
 
           <a
@@ -67,35 +73,37 @@ export const Footer: React.FC<FooterProps> = ({ onOpenTerminal }) => {
             rel="noopener noreferrer"
             onClick={() => cyberAudio.playClick()}
             onMouseEnter={() => cyberAudio.playHover()}
-            className="hover:text-[#00ff41] transition-colors flex items-center gap-1.5"
+            className="hover:text-[#58a6ff] transition-colors inline-flex items-center gap-1.5"
           >
             <Send size={13} />
-            <ScrambleSpan text="TELEGRAM" />
+            <span>Telegram</span>
           </a>
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center gap-3">
+        {/* Footer Actions */}
+        <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => {
               cyberAudio.playTerminalOpen();
               onOpenTerminal();
             }}
             onMouseEnter={() => cyberAudio.playHover()}
-            className="text-[#00f3ff] hover:text-[#00ff41] flex items-center gap-1 border border-[#00f3ff]/30 px-2 py-1 cyber-button cursor-pointer"
+            className="gh-btn px-2.5 py-1.5 text-xs"
           >
-            <Terminal size={12} />
-            <span>CLI</span>
+            <Terminal size={12} className="text-[#58a6ff]" />
+            <span>Terminal</span>
           </button>
 
           <button
+            type="button"
             onClick={scrollToTop}
             onMouseEnter={() => cyberAudio.playHover()}
-            className="text-[#00ff41] hover:text-[#e5e2e1] border border-[#00ff41]/40 px-2.5 py-1 flex items-center gap-1 cyber-button cursor-pointer"
+            className="gh-btn px-2.5 py-1.5 text-xs"
             aria-label="Scroll back to top"
           >
-            <span>TOP</span>
-            <ChevronUp size={14} />
+            <span>Top</span>
+            <ArrowUp size={13} />
           </button>
         </div>
       </div>

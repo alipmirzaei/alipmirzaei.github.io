@@ -1,6 +1,17 @@
-import React, { useState } from 'react';
-import { Radio, Mail, Github, Linkedin, Send, Copy, Check, Terminal, Shield, ArrowUpRight, MessageSquare, Globe } from 'lucide-react';
-import { ScrambleSpan } from './ScrambleSpan';
+import React, { useId, useState } from 'react';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Github,
+  Globe,
+  Linkedin,
+  Mail,
+  MessageSquare,
+  Radio,
+  Send,
+  Terminal,
+} from 'lucide-react';
 import { cyberAudio } from '../utils/audio';
 import { BIO_DATA, CONTACT_CHANNELS } from '../data/portfolioData';
 
@@ -14,6 +25,13 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenTerminal }
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [transmitting, setTransmitting] = useState(false);
   const [transmitted, setTransmitted] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const formHeadingId = useId();
+  const nameId = useId();
+  const emailId = useId();
+  const subjectId = useId();
+  const messageId = useId();
 
   const handleCopyEmail = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -29,13 +47,14 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenTerminal }
 
     cyberAudio.playClick();
     setTransmitting(true);
+    setErrorMessage(null);
 
     try {
       const response = await fetch('https://formspree.io/f/xaewgppg', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify(formData),
       });
@@ -47,71 +66,81 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenTerminal }
       } else {
         setTransmitting(false);
         cyberAudio.playError();
-        alert('Transmission error. Please email directly to alipmirzaei@gmail.com');
+        setErrorMessage('Could not deliver message right now. Please email alipmirzaei@gmail.com directly.');
       }
-    } catch (err) {
+    } catch {
       setTransmitting(false);
       cyberAudio.playError();
-      alert('Network error. Please email directly to alipmirzaei@gmail.com');
+      setErrorMessage('Network error while sending. Please email alipmirzaei@gmail.com directly.');
     }
   };
 
   const renderIcon = (name: string) => {
     switch (name) {
       case 'WEBSITE':
-        return <Globe size={16} className="text-[#00ff41]" />;
+        return <Globe size={15} className="text-[#58a6ff]" aria-hidden="true" />;
       case 'EMAIL':
-        return <Mail size={16} className="text-[#00ff41]" />;
+        return <Mail size={15} className="text-[#58a6ff]" aria-hidden="true" />;
       case 'GITHUB':
-        return <Github size={16} className="text-[#00ff41]" />;
+        return <Github size={15} className="text-[#f0f6fc]" aria-hidden="true" />;
       case 'LINKEDIN':
-        return <Linkedin size={16} className="text-[#00ff41]" />;
+        return <Linkedin size={15} className="text-[#58a6ff]" aria-hidden="true" />;
       case 'TELEGRAM':
-        return <Send size={16} className="text-[#00ff41]" />;
+        return <Send size={15} className="text-[#58a6ff]" aria-hidden="true" />;
       default:
-        return <Radio size={16} className="text-[#00ff41]" />;
+        return <Radio size={15} className="text-[#3fb950]" aria-hidden="true" />;
     }
   };
 
   return (
     <section
       id="contact"
-      className="max-w-[1440px] mx-auto px-4 md:px-8 lg:px-16 py-16 md:py-24 section-separator"
+      className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 border-t border-[#21262d]"
     >
       {/* Section Header */}
-      <div className="font-mono text-[18px] sm:text-[20px] md:text-[24px] text-[#00ff41] mb-8 md:mb-12 flex items-center gap-3 md:gap-4 persistent-glitch">
-        <Radio className="w-6 h-6 text-[#00ff41] animate-pulse" />
-        <h2 className="font-bold tracking-tight">
-          <ScrambleSpan text="GET IN TOUCH & COLLABORATION" />
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-8">
+        <div className="flex items-center gap-2.5">
+          <MessageSquare className="w-5 h-5 text-[#3fb950]" aria-hidden="true" />
+          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#f0f6fc]">
+            Get in Touch &amp; Collaboration
+          </h2>
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3fb950] bg-[#238636]/15 border border-[#3fb950]/40 px-2.5 py-1 rounded-full">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#3fb950]" />
+          Available for Inquiries
+        </span>
       </div>
 
-      {/* Main Container - Full Width & Spacious */}
-      <div className="cyber-card p-5 sm:p-8 md:p-10 flex flex-col gap-6 md:gap-8 text-left w-full">
-        <p className="font-sans text-[15px] sm:text-[16px] md:text-[17px] text-[#8e9c8b] leading-relaxed w-full">
-          Open to research collaborations, academic inquiries, machine learning engineering, and autonomous AI system design. Initialize a connection sequence below or dispatch an encrypted direct transmission.
+      {/* Main GitHub Discussion-Style Container */}
+      <div className="rounded-md border border-[#30363d] bg-[#161b22] p-5 sm:p-7 flex flex-col gap-6">
+        <p className="text-[15px] text-[#9198a1] leading-relaxed max-w-[75ch]">
+          Open to research collaborations, academic inquiries, machine learning engineering, and autonomous AI system design. Connect via any channel below or open a direct message thread.
         </p>
 
-        {/* Contact Links Grid - Full Width 4-Columns on Desktop */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full font-mono text-[12px] md:text-[13px]">
+        {/* Contact Channels Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
           {CONTACT_CHANNELS.map((item, idx) => (
             <div
               key={idx}
               onMouseEnter={() => cyberAudio.playHover()}
-              className="bg-[#0e0e0e] border border-[#353534] hover:border-[#00ff41] p-4 sm:p-5 flex flex-col justify-between transition-all group"
+              className="rounded-md bg-[#0d1117] border border-[#30363d] hover:border-[#8b949e] p-4 flex flex-col justify-between transition-colors"
             >
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-[#00f3ff] font-bold flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <span className="text-xs font-semibold text-[#f0f6fc] inline-flex items-center gap-2">
                   {renderIcon(item.name)}
                   <span>{item.name}</span>
                 </span>
+
                 {item.isEmail ? (
                   <button
+                    type="button"
                     onClick={handleCopyEmail}
-                    className="text-[11px] text-[#00ff41] hover:text-[#00f3ff] flex items-center gap-1 border border-[#00ff41]/40 px-2 py-0.5 cyber-button cursor-pointer"
+                    onMouseEnter={() => cyberAudio.playHover()}
+                    className="gh-btn px-2 py-0.5 text-[11px]"
                   >
-                    {copiedEmail ? <Check size={12} /> : <Copy size={12} />}
-                    <span>{copiedEmail ? 'COPIED!' : 'COPY'}</span>
+                    {copiedEmail ? <Check size={12} className="text-[#3fb950]" /> : <Copy size={12} />}
+                    <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
                   </button>
                 ) : (
                   <a
@@ -119,15 +148,16 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenTerminal }
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => cyberAudio.playClick()}
-                    className="text-[11px] text-[#00ff41] hover:text-[#00f3ff] flex items-center gap-1 border border-[#00ff41]/40 px-2 py-0.5 cyber-button cursor-pointer"
+                    onMouseEnter={() => cyberAudio.playHover()}
+                    className="gh-btn px-2 py-0.5 text-[11px]"
                   >
-                    <span>{item.actionLabel}</span>
-                    <ArrowUpRight size={12} />
+                    <span>Open</span>
+                    <ArrowUpRight size={11} />
                   </a>
                 )}
               </div>
 
-              <div className="text-[#e5e2e1] group-hover:text-[#00ff41] transition-colors break-all text-[12px] sm:text-[13px]">
+              <div className="font-mono text-xs text-[#58a6ff] break-all">
                 {item.isEmail ? (
                   <a
                     href={`mailto:${item.value}`}
@@ -141,154 +171,213 @@ export const ContactSection: React.FC<ContactSectionProps> = ({ onOpenTerminal }
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => cyberAudio.playClick()}
                     className="hover:underline"
                   >
                     {item.value}
                   </a>
                 ) : (
-                  <span>{item.value}</span>
+                  <span className="text-[#f0f6fc]">{item.value}</span>
                 )}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Direct Transmission Form Toggle */}
-        <div className="pt-4 sm:pt-6 border-t border-[#353534] flex flex-col gap-4 w-full">
+        {/* Direct Message Composer Toggle */}
+        <div className="pt-5 border-t border-[#30363d] flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <button
+              type="button"
               onClick={() => {
                 cyberAudio.playClick();
                 setShowDirectForm(!showDirectForm);
               }}
-              className="bg-[#1c1b1b] border border-[#00ff41] hover:bg-[#00ff41] hover:text-[#000000] text-[#00ff41] font-mono text-[12px] sm:text-[13px] font-bold px-5 py-3 flex items-center gap-2 cyber-button cursor-pointer transition-colors"
+              onMouseEnter={() => cyberAudio.playHover()}
+              aria-expanded={showDirectForm}
+              className="gh-btn-primary px-4 py-2.5 min-h-[40px]"
             >
               <MessageSquare size={15} />
-              <span>
-                {showDirectForm ? 'CLOSE FORM' : 'SEND A MESSAGE'}
-              </span>
+              <span>{showDirectForm ? 'Close Message Form' : 'Send a Message'}</span>
             </button>
 
             <button
+              type="button"
               onClick={() => {
-                cyberAudio.playClick();
+                cyberAudio.playTerminalOpen();
                 onOpenTerminal();
               }}
-              className="text-[#8e9c8b] hover:text-[#00f3ff] font-mono text-[11px] sm:text-[12px] flex items-center gap-1.5 cursor-pointer py-1"
+              onMouseEnter={() => cyberAudio.playHover()}
+              className="text-xs text-[#9198a1] hover:text-[#58a6ff] inline-flex items-center gap-1.5 cursor-pointer py-1 transition-colors"
             >
-              <Terminal size={14} className="text-[#00f3ff]" />
-              <span>Or type "contact" in terminal</span>
+              <Terminal size={14} className="text-[#58a6ff]" />
+              <span>Or type &quot;contact&quot; in terminal</span>
             </button>
           </div>
 
-          {/* Collapsible Transmission Terminal Form - Full Width */}
+          {/* Collapsible GitHub Issue Composer Form (Formspree) */}
           {showDirectForm && (
-            <div className="w-full bg-[#0e0e0e] border border-[#00ff41]/60 p-4 sm:p-6 md:p-8 mt-2 font-mono text-[12px] animate-in fade-in duration-200">
-              <div className="text-[#00f3ff] pb-3 mb-5 border-b border-[#353534] flex items-center justify-between">
-                <span className="flex items-center gap-2 font-bold text-[12px] sm:text-[13px]">
-                  <Shield size={15} className="text-[#00ff41]" />
-                  &gt; DIRECT INQUIRY &amp; COLLABORATION FORM
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-[#00ff41] font-mono">STATUS: READY</span>
+            <div className="rounded-md bg-[#0d1117] border border-[#30363d] overflow-hidden">
+              <div className="bg-[#161b22] border-b border-[#30363d] px-4 sm:px-5 py-3 flex items-center justify-between">
+                <h3 id={formHeadingId} className="text-sm font-semibold text-[#f0f6fc]">
+                  Direct Inquiry &amp; Collaboration Message
+                </h3>
+                <span className="text-xs font-mono text-[#3fb950]">Ready</span>
               </div>
 
-              {transmitted ? (
-                <div className="bg-[#00ff41]/10 border border-[#00ff41] p-6 sm:p-8 text-center flex flex-col items-center gap-3">
-                  <Check size={36} className="text-[#00ff41] animate-bounce" />
-                  <div className="text-[#00ff41] text-[14px] sm:text-[15px] font-bold">
-                    MESSAGE SENT SUCCESSFULLY
-                  </div>
-                  <p className="text-[#b9ccb2] text-[13px] font-sans max-w-lg">
-                    Thank you for reaching out! Ali has received your message and will get back to you shortly.
-                  </p>
-                  <button
-                    onClick={() => {
-                      setTransmitted(false);
-                      setFormData({ name: '', email: '', subject: '', message: '' });
-                    }}
-                    className="mt-3 text-[#00ff41] border border-[#00ff41] px-5 py-2 hover:bg-[#00ff41] hover:text-[#000000] cyber-button cursor-pointer"
+              <div className="p-4 sm:p-6">
+                {transmitted ? (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="rounded-md bg-[#238636]/10 border border-[#3fb950]/40 p-6 sm:p-8 text-center flex flex-col items-center gap-3"
                   >
-                    SEND ANOTHER MESSAGE
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleSendMessage} className="flex flex-col gap-4 sm:gap-5 w-full">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 w-full">
-                    <div>
-                      <label className="text-[#b9ccb2] block mb-1.5 text-[11px] font-mono">
-                        YOUR NAME *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Dr. Alex Chen"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full bg-[#131313] border border-[#353534] focus:border-[#00ff41] p-3 text-[#e5e2e1] outline-none text-[12px] sm:text-[13px]"
-                      />
+                    <div className="w-10 h-10 rounded-full bg-[#238636]/20 border border-[#3fb950]/50 flex items-center justify-center">
+                      <Check size={22} className="text-[#3fb950]" />
                     </div>
-
-                    <div>
-                      <label className="text-[#b9ccb2] block mb-1.5 text-[11px] font-mono">
-                        YOUR EMAIL *
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        placeholder="name@organization.edu"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full bg-[#131313] border border-[#353534] focus:border-[#00ff41] p-3 text-[#e5e2e1] outline-none text-[12px] sm:text-[13px]"
-                      />
+                    <div className="text-base font-semibold text-[#f0f6fc]">
+                      Message sent successfully
                     </div>
-                  </div>
-
-                  <div>
-                    <label className="text-[#b9ccb2] block mb-1.5 text-[11px] font-mono">
-                      SUBJECT
-                    </label>
-                    <input
-                      type="text"
-                      placeholder="Research Collaboration / ML Inquiries"
-                      value={formData.subject}
-                      onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      className="w-full bg-[#131313] border border-[#353534] focus:border-[#00ff41] p-3 text-[#e5e2e1] outline-none text-[12px] sm:text-[13px]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[#b9ccb2] block mb-1.5 text-[11px] font-mono">
-                      MESSAGE *
-                    </label>
-                    <textarea
-                      required
-                      rows={5}
-                      placeholder="Describe your inquiry, research proposal, or collaboration..."
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full bg-[#131313] border border-[#353534] focus:border-[#00ff41] p-3 text-[#e5e2e1] outline-none text-[12px] sm:text-[13px] resize-y font-sans leading-relaxed"
-                    />
-                  </div>
-
-                  <div className="flex flex-wrap justify-end items-center gap-3 pt-2">
+                    <p className="text-sm text-[#9198a1] max-w-md">
+                      Thank you for reaching out. Ali has received your message and will reply shortly.
+                    </p>
                     <button
                       type="button"
-                      onClick={() => setShowDirectForm(false)}
-                      className="text-[#666666] hover:text-[#e5e2e1] px-4 py-2 cursor-pointer font-mono text-[12px]"
+                      onClick={() => {
+                        cyberAudio.playClick();
+                        setTransmitted(false);
+                        setFormData({ name: '', email: '', subject: '', message: '' });
+                      }}
+                      className="mt-2 gh-btn px-4 py-2 text-xs"
                     >
-                      CANCEL
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={transmitting}
-                      className="bg-[#00ff41] hover:bg-[#72ff70] text-[#000000] font-mono text-[12px] sm:text-[13px] font-bold px-7 py-3 flex items-center gap-2 cyber-button cursor-pointer disabled:opacity-50"
-                    >
-                      <Send size={15} className={transmitting ? 'animate-spin' : ''} />
-                      <span>{transmitting ? 'SENDING MESSAGE...' : 'SEND MESSAGE'}</span>
+                      Send Another Message
                     </button>
                   </div>
-                </form>
-              )}
+                ) : (
+                  <form
+                    action="https://formspree.io/f/xaewgppg"
+                    method="POST"
+                    onSubmit={handleSendMessage}
+                    aria-labelledby={formHeadingId}
+                    className="flex flex-col gap-4 w-full"
+                  >
+                    {errorMessage && (
+                      <div
+                        role="alert"
+                        className="rounded-md bg-[#f85149]/10 border border-[#f85149]/50 px-4 py-3 text-xs text-[#f85149]"
+                      >
+                        {errorMessage}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label
+                          htmlFor={nameId}
+                          className="block text-xs font-medium text-[#f0f6fc] mb-1.5"
+                        >
+                          Your name <span className="text-[#f85149]" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                          id={nameId}
+                          name="name"
+                          type="text"
+                          required
+                          autoComplete="name"
+                          enterKeyHint="next"
+                          placeholder="e.g. Dr. Alex Chen"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          className="w-full rounded-md bg-[#0d1117] border border-[#30363d] focus:border-[#58a6ff] px-3 py-2 text-sm text-[#f0f6fc] placeholder:text-[#6e7681] outline-none min-h-[40px]"
+                        />
+                      </div>
+
+                      <div>
+                        <label
+                          htmlFor={emailId}
+                          className="block text-xs font-medium text-[#f0f6fc] mb-1.5"
+                        >
+                          Your email <span className="text-[#f85149]" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                          id={emailId}
+                          name="email"
+                          type="email"
+                          required
+                          autoComplete="email"
+                          autoCorrect="off"
+                          autoCapitalize="none"
+                          spellCheck={false}
+                          enterKeyHint="next"
+                          placeholder="name@organization.edu"
+                          value={formData.email}
+                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          className="w-full rounded-md bg-[#0d1117] border border-[#30363d] focus:border-[#58a6ff] px-3 py-2 text-sm text-[#f0f6fc] placeholder:text-[#6e7681] outline-none min-h-[40px]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={subjectId}
+                        className="block text-xs font-medium text-[#f0f6fc] mb-1.5"
+                      >
+                        Subject
+                      </label>
+                      <input
+                        id={subjectId}
+                        name="subject"
+                        type="text"
+                        enterKeyHint="next"
+                        placeholder="Research Collaboration / ML Inquiry"
+                        value={formData.subject}
+                        onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+                        className="w-full rounded-md bg-[#0d1117] border border-[#30363d] focus:border-[#58a6ff] px-3 py-2 text-sm text-[#f0f6fc] placeholder:text-[#6e7681] outline-none min-h-[40px]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor={messageId}
+                        className="block text-xs font-medium text-[#f0f6fc] mb-1.5"
+                      >
+                        Message <span className="text-[#f85149]" aria-hidden="true">*</span>
+                      </label>
+                      <textarea
+                        id={messageId}
+                        name="message"
+                        required
+                        rows={5}
+                        placeholder="Describe your inquiry, research proposal, or collaboration..."
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        className="w-full rounded-md bg-[#0d1117] border border-[#30363d] focus:border-[#58a6ff] px-3 py-2.5 text-sm text-[#f0f6fc] placeholder:text-[#6e7681] outline-none resize-y leading-relaxed"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap justify-end items-center gap-2.5 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          cyberAudio.playClick();
+                          setShowDirectForm(false);
+                        }}
+                        className="gh-btn px-4 py-2 text-xs"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={transmitting}
+                        className="gh-btn-primary px-5 py-2 text-xs disabled:opacity-50"
+                      >
+                        <Send size={14} className={transmitting ? 'animate-pulse' : ''} />
+                        <span>{transmitting ? 'Sending...' : 'Send Message'}</span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
             </div>
           )}
         </div>

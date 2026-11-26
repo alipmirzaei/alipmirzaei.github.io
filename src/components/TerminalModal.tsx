@@ -1,7 +1,14 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { X, Terminal as TerminalIcon, Maximize2, Minimize2, CornerDownLeft, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef, useId } from 'react';
+import { CornerDownLeft, Maximize2, Minimize2, Terminal as TerminalIcon, X } from 'lucide-react';
 import { cyberAudio } from '../utils/audio';
-import { BIO_DATA, FEATURED_REPOSITORIES, RESEARCH_INTERESTS, ACADEMIC_HISTORY, TECH_STACK, CONTACT_CHANNELS } from '../data/portfolioData';
+import {
+  ACADEMIC_HISTORY,
+  BIO_DATA,
+  CONTACT_CHANNELS,
+  FEATURED_REPOSITORIES,
+  RESEARCH_INTERESTS,
+  TECH_STACK,
+} from '../data/portfolioData';
 
 interface TerminalModalProps {
   isOpen: boolean;
@@ -21,22 +28,36 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
   onToggleSound,
 }) => {
   const [logs, setLogs] = useState<CommandLog[]>([
-    { id: '1', type: 'sys', text: 'Ali Mirzaei — Interactive Terminal Interface' },
-    { id: '2', type: 'sys', text: 'Type "help" to inspect repositories, research interests, academic history, or system controls.' },
+    { id: '1', type: 'sys', text: 'Ali Mirzaei — Interactive Portfolio CLI (alipmirzaei@github.io)' },
+    {
+      id: '2',
+      type: 'sys',
+      text: 'Type "help" to inspect repositories, research interests, academic history, or controls.',
+    },
   ]);
   const [inputVal, setInputVal] = useState('');
   const [history, setHistory] = useState<string[]>([]);
   const [historyIdx, setHistoryIdx] = useState(-1);
   const [isMaximized, setIsMaximized] = useState(false);
 
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const pressedOutsideRef = useRef(false);
+  const titleId = useId();
 
+  // Sync open state with native <dialog>.showModal()
   useEffect(() => {
-    if (isOpen) {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (isOpen && !dialog.open) {
+      dialog.showModal();
       setTimeout(() => {
         inputRef.current?.focus();
-      }, 50);
+      }, 40);
+    } else if (!isOpen && dialog.open) {
+      dialog.close();
     }
   }, [isOpen]);
 
@@ -44,33 +65,42 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [logs]);
 
-  if (!isOpen) return null;
+  const handleDialogCancel = (e: React.SyntheticEvent<HTMLDialogElement>) => {
+    e.preventDefault();
+    cyberAudio.playTerminalClose();
+    onClose();
+  };
+
+  const isOutsideDialog = (e: React.PointerEvent<HTMLDialogElement>, dialog: HTMLDialogElement) => {
+    const r = dialog.getBoundingClientRect();
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  };
 
   const handleCommand = (rawCmd: string) => {
     const cmd = rawCmd.trim().toLowerCase();
-    const args = cmd.split(' ');
+    const args = cmd.split(/\s+/);
     const primary = args[0];
 
-    const newLogs: CommandLog[] = [...logs, { id: String(Date.now()), type: 'in', text: `> ${rawCmd}` }];
+    const newLogs: CommandLog[] = [...logs, { id: String(Date.now()), type: 'in', text: `$ ${rawCmd}` }];
 
     switch (primary) {
       case 'help':
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: `AVAILABLE ROUTINES & COMMANDS:
+          text: `AVAILABLE COMMANDS:
   help               - Display this instruction directory
-  bio                - Display full researcher profile and biography
+  bio / whoami       - Display full researcher profile and biography
   interests          - List focus & research interest domains
   projects / repos   - List all featured GitHub repositories
-  cat <repo_name>    - Inspect full architecture spec of a repository (e.g., "cat vit", "cat lora", "cat ecg", "cat weather", "cat libpilot", "cat mcts")
-  skills / stack     - Display Machine Learning, PEFT, Time-Series & Algorithm stack
+  cat <repo_name>    - Inspect repository spec (e.g., "cat vit", "cat lora")
+  skills / stack     - Display ML, PEFT, Time-Series & Algorithms stack
   academic / edu     - Display M.Sc. (SBU) & B.Sc. (FUM) details
-  contact            - View email, website, LinkedIn, Telegram, and GitHub
-  audio              - Toggle interactive audio sound effects
-  ping               - Test compute cluster latency
-  clear              - Wipe terminal screen buffer
-  exit / quit        - Close terminal interface`,
+  contact            - View email, LinkedIn, Telegram, and GitHub
+  audio              - Toggle interactive sound effects
+  ping               - Test compute latency
+  clear              - Clear terminal buffer
+  exit / quit        - Close terminal modal`,
         });
         break;
 
@@ -79,13 +109,13 @@ export const TerminalModal: React.FC<TerminalModalProps> = ({
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: `[ALI MIRZAEI - RESEARCH PROFILE]
-Name:       Ali Mirzaei
-Role:       AI & Data Science Researcher
+          text: `[ALI MIRZAEI — RESEARCH PROFILE]
+Name:       ${BIO_DATA.name} (@${BIO_DATA.githubUsername})
+Role:       ${BIO_DATA.headline}
 Education:  M.Sc. in Data Mining @ Shahid Beheshti University (SBU)
             B.Sc. in Computer Science @ Ferdowsi University of Mashhad (FUM)
-Email:      alipmirzaei@gmail.com
-Summary:    Passionate about extracting strategic value from data and engineering autonomous machine learning systems.`,
+Email:      ${BIO_DATA.email}
+Summary:    ${BIO_DATA.subheadline}`,
         });
         break;
 
@@ -93,84 +123,75 @@ Summary:    Passionate about extracting strategic value from data and engineerin
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: `[FOCUS & RESEARCH INTERESTS]
-${RESEARCH_INTERESTS.map((int) => `• [${int.code}] ${int.title}\n  Summary: ${int.summary}`).join('\n\n')}`,
+          text: RESEARCH_INTERESTS.map(
+            (int) => `• [${int.code}] ${int.title}\n  ${int.summary}`
+          ).join('\n\n'),
         });
         break;
 
       case 'projects':
       case 'repos':
-      case 'ls':
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: `[FEATURED REPOSITORIES - 6 SYSTEMS ONLINE]
-${FEATURED_REPOSITORIES.map((r) => `[${r.code}] ${r.name}\n  Focus: ${r.focus} | Stack: ${r.stack.join(', ')}\n  URL: ${r.repoUrl}`).join('\n\n')}`,
+          text: FEATURED_REPOSITORIES.map(
+            (repo) =>
+              `• ${repo.name} (${repo.focus})\n  ${repo.description}\n  Stack: ${repo.stack.join(', ')}\n  URL: ${repo.repoUrl}`
+          ).join('\n\n'),
         });
         break;
 
-      case 'cat':
-        const target = args[1]?.toLowerCase() || '';
-        const matched = FEATURED_REPOSITORIES.find(
-          (r) =>
-            r.name.toLowerCase().includes(target) ||
-            r.code.toLowerCase() === target.toUpperCase() ||
-            (target === 'vit' && r.name.includes('vit')) ||
-            (target === 'lora' && r.name.includes('lora')) ||
-            (target === 'ecg' && r.name.includes('ecg')) ||
-            (target === 'weather' && r.name.includes('weather')) ||
-            (target === 'libpilot' && r.name.toLowerCase() === 'libpilot') ||
-            (target === 'mcts' && r.name.toLowerCase().includes('mcts'))
-        );
-
-        if (matched) {
-          newLogs.push({
-            id: String(Date.now() + 1),
-            type: 'out',
-            text: `[${matched.code}: ${matched.name}]
-Focus:       ${matched.focus}
-Description: ${matched.description}
-Stack:       ${matched.stack.join(', ')}
-URL:         ${matched.repoUrl}
-
-Key Highlights:
-${matched.keyHighlights.map((h) => ` - ${h}`).join('\n')}
-
-Telemetry Status:
-${matched.telemetryLogs.join('\n')}`,
-          });
-        } else if (target === 'bio' || target === 'about') {
-          newLogs.push({
-            id: String(Date.now() + 1),
-            type: 'out',
-            text: `[BIO SUMMARY]
-${BIO_DATA.headline}
-${BIO_DATA.subheadline}
-${BIO_DATA.educationSummary}`,
-          });
-        } else {
+      case 'cat': {
+        const query = args.slice(1).join(' ');
+        if (!query) {
+          cyberAudio.playError();
           newLogs.push({
             id: String(Date.now() + 1),
             type: 'err',
-            text: `cat: target "${target}" not found. Try:
-  cat vit
-  cat lora
-  cat ecg
-  cat weather
-  cat libpilot
-  cat mcts
-  cat bio`,
+            text: 'Usage: cat <repo_name>. Example: "cat vit", "cat lora", "cat ecg", "cat libpilot"',
+          });
+          break;
+        }
+        const match = FEATURED_REPOSITORIES.find(
+          (r) =>
+            r.name.toLowerCase().includes(query) ||
+            r.focus.toLowerCase().includes(query) ||
+            r.code.toLowerCase().includes(query)
+        );
+        if (match) {
+          const metricsLine = match.metrics
+            ? match.metrics.map((m) => `${m.label}: ${m.value}`).join(' | ')
+            : '';
+          newLogs.push({
+            id: String(Date.now() + 1),
+            type: 'out',
+            text: `[${match.name}] — ${match.focus}
+${match.description}
+${metricsLine ? `Metrics: ${metricsLine}\n` : ''}Stack:   ${match.stack.join(', ')}
+URL:     ${match.repoUrl}
+
+Highlights:
+${match.keyHighlights.map((h) => `  - ${h}`).join('\n')}`,
+          });
+        } else {
+          cyberAudio.playError();
+          newLogs.push({
+            id: String(Date.now() + 1),
+            type: 'err',
+            text: `No repository matching "${query}". Type "repos" to list all repositories.`,
           });
         }
         break;
+      }
 
       case 'skills':
       case 'stack':
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: `[CORE TECH STACK & COMPETENCIES]
-${TECH_STACK.map((t) => `${t.title}:\n  ${t.items.join(' • ')}`).join('\n\n')}`,
+          text: TECH_STACK.map(
+            (cat) => `• ${cat.title}\n  ${cat.items.join(' · ')}`
+          ).join('\n\n'),
         });
         break;
 
@@ -179,8 +200,10 @@ ${TECH_STACK.map((t) => `${t.title}:\n  ${t.items.join(' • ')}`).join('\n\n')}
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: `[ACADEMIC FORMATION]
-${ACADEMIC_HISTORY.map((a) => `• ${a.degree}\n  Institution: ${a.institution}\n  Period: ${a.period} [${a.status}]\n  Focus: ${a.description}`).join('\n\n')}`,
+          text: ACADEMIC_HISTORY.map(
+            (deg) =>
+              `• ${deg.degree} — ${deg.institution} (${deg.period})\n  ${deg.description}`
+          ).join('\n\n'),
         });
         break;
 
@@ -188,17 +211,17 @@ ${ACADEMIC_HISTORY.map((a) => `• ${a.degree}\n  Institution: ${a.institution}\
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: `[CONTACT CHANNELS]
-${CONTACT_CHANNELS.map((c) => `${c.name.padEnd(10)}: ${c.value} ${c.url ? `(${c.url})` : ''}`).join('\n')}`,
+          text: CONTACT_CHANNELS.map((c) => `• ${c.name}: ${c.value}`).join('\n'),
         });
         break;
 
       case 'audio':
         onToggleSound();
+        cyberAudio.playToggle(!cyberAudio.enabled);
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'sys',
-          text: 'Interactive audio sound effects state toggled.',
+          text: `Audio FX toggled (${!cyberAudio.enabled ? 'ENABLED' : 'MUTED'}).`,
         });
         break;
 
@@ -206,16 +229,18 @@ ${CONTACT_CHANNELS.map((c) => `${c.name.padEnd(10)}: ${c.value} ${c.url ? `(${c.
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'out',
-          text: '64 bytes from ml-cluster-sbu.local: icmp_seq=1 ttl=64 time=1.24 ms',
+          text: `PING alipmirzaei.github.io: 64 bytes ttl=64 time=${(Math.random() * 6 + 11).toFixed(1)} ms`,
         });
         break;
 
       case 'clear':
+        cyberAudio.playClick();
         setLogs([]);
         return;
 
       case 'exit':
       case 'quit':
+        cyberAudio.playTerminalClose();
         onClose();
         return;
 
@@ -227,21 +252,40 @@ ${CONTACT_CHANNELS.map((c) => `${c.name.padEnd(10)}: ${c.value} ${c.url ? `(${c.
         newLogs.push({
           id: String(Date.now() + 1),
           type: 'err',
-          text: `Command not recognized: '${rawCmd}'. Type 'help' for directory of valid routines.`,
+          text: `Command not recognized: '${rawCmd}'. Type 'help' for valid commands.`,
         });
         break;
     }
 
-    if (primary !== 'clear' && primary !== 'audio' && primary !== '') {
-      if (primary === 'help' || primary === 'bio' || primary === 'whoami' || primary === 'projects' || primary === 'repos' || primary === 'cat' || primary === 'skills' || primary === 'stack' || primary === 'academic' || primary === 'edu' || primary === 'contact' || primary === 'interests' || primary === 'ping') {
-        cyberAudio.playCommandExecute();
-      }
+    if (
+      primary !== 'clear' &&
+      primary !== 'audio' &&
+      primary !== '' &&
+      [
+        'help',
+        'bio',
+        'whoami',
+        'projects',
+        'repos',
+        'cat',
+        'skills',
+        'stack',
+        'academic',
+        'edu',
+        'contact',
+        'interests',
+        'ping',
+      ].includes(primary)
+    ) {
+      cyberAudio.playCommandExecute();
     }
 
     setLogs(newLogs);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.nativeEvent.isComposing) return;
+
     if (e.key === 'Enter') {
       if (inputVal.trim()) {
         setHistory((prev) => [...prev, inputVal]);
@@ -268,110 +312,130 @@ ${CONTACT_CHANNELS.map((c) => `${c.name.padEnd(10)}: ${c.value} ${c.url ? `(${c.
         setHistoryIdx(-1);
         setInputVal('');
       }
-    } else if (e.key === 'Escape') {
-      cyberAudio.playTerminalClose();
-      onClose();
     } else if (e.key.length === 1) {
       cyberAudio.playKeypress();
     }
   };
 
   return (
-    <div
-      id="terminal-modal-overlay"
-      className={`fixed inset-0 z-[100] flex transition-all duration-300 ${
+    <dialog
+      ref={dialogRef}
+      id="terminal-modal-window"
+      aria-labelledby={titleId}
+      onCancel={handleDialogCancel}
+      onPointerDown={(e) => {
+        if (dialogRef.current) {
+          pressedOutsideRef.current = isOutsideDialog(e, dialogRef.current);
+        }
+      }}
+      onPointerUp={(e) => {
+        if (dialogRef.current && pressedOutsideRef.current && isOutsideDialog(e, dialogRef.current)) {
+          cyberAudio.playTerminalClose();
+          onClose();
+        }
+        pressedOutsideRef.current = false;
+      }}
+      className={`m-auto p-0 bg-[#0d1117] text-[#f0f6fc] border border-[#30363d] rounded-lg shadow-2xl overflow-hidden open:flex flex-col transition-all duration-200 ${
         isMaximized
-          ? 'items-center justify-center p-3 sm:p-6 bg-[#000000]/80 backdrop-blur-md'
-          : 'items-end justify-end p-3 sm:p-5 md:p-6 bg-[#000000]/50 backdrop-blur-[2px]'
+          ? 'w-[calc(100vw-2rem)] h-[calc(100vh-2rem)] max-w-none max-h-none'
+          : 'w-[calc(100vw-1.5rem)] sm:w-[620px] md:w-[700px] h-[480px] md:h-[520px] max-h-[85vh]'
       }`}
-      onClick={onClose}
     >
-      <div
-        id="terminal-modal-window"
-        onClick={(e) => e.stopPropagation()}
-        className={`bg-[#0e0e0e] border-2 border-[#00f3ff] shadow-[0_0_35px_rgba(0,243,255,0.3)] flex flex-col transition-all duration-300 ${
-          isMaximized
-            ? 'w-full h-full'
-            : 'w-full sm:w-[560px] md:w-[640px] lg:w-[680px] h-[480px] md:h-[520px] max-h-[85vh] rounded-none'
-        }`}
-      >
-        {/* Terminal Window Header Bar */}
-        <div className="bg-[#1c1b1b] border-b border-[#353534] px-4 py-2.5 flex items-center justify-between font-mono text-[12px] select-none">
-          <div className="flex items-center gap-2 text-[#00f3ff] font-bold">
-            <TerminalIcon size={15} className="text-[#00f3ff]" />
-            <span>Ali Mirzaei | Interactive Terminal</span>
+      {/* GitHub Codespaces / CLI Window Header Bar */}
+      <div className="bg-[#161b22] border-b border-[#30363d] px-4 py-2.5 flex items-center justify-between font-mono text-xs select-none shrink-0">
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#30363d]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#30363d]" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#30363d]" />
           </div>
-
-          <div className="flex items-center gap-3 text-[#b9ccb2]">
-            <button
-              onClick={() => setIsMaximized(!isMaximized)}
-              className="hover:text-[#00ff41] p-1 cursor-pointer"
-              title={isMaximized ? 'Restore' : 'Maximize'}
-            >
-              {isMaximized ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            </button>
-            <button
-              onClick={() => {
-                cyberAudio.playTerminalClose();
-                onClose();
-              }}
-              className="hover:text-[#ff3e3e] p-1 cursor-pointer"
-              title="Close (ESC)"
-            >
-              <X size={16} />
-            </button>
-          </div>
+          <TerminalIcon size={14} className="text-[#58a6ff]" aria-hidden="true" />
+          <h1 id={titleId} className="text-[#f0f6fc] font-semibold text-xs">
+            alipmirzaei — interactive-cli
+          </h1>
         </div>
 
-        {/* Terminal Output Log Area */}
-        <div
-          className="flex-1 p-4 overflow-y-auto font-mono text-[12px] md:text-[13px] leading-relaxed flex flex-col gap-2 select-text"
-          onClick={() => inputRef.current?.focus()}
-        >
-          {logs.map((log) => (
-            <div
-              key={log.id}
-              className={`whitespace-pre-wrap ${
-                log.type === 'in'
-                  ? 'text-[#00f3ff] font-bold'
-                  : log.type === 'err'
-                  ? 'text-[#ff3e3e]'
-                  : log.type === 'sys'
-                  ? 'text-[#00ff41] font-semibold'
-                  : 'text-[#e5e2e1]'
-              }`}
-            >
-              {log.text}
-            </div>
-          ))}
-          <div ref={bottomRef} />
-        </div>
-
-        {/* Terminal Command Input Prompt */}
-        <div className="bg-[#131313] border-t border-[#353534] px-4 py-2.5 flex items-center gap-2 font-mono text-[13px]">
-          <span className="text-[#00ff41] font-bold select-none">&gt;_</span>
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Type 'help', 'repos', 'cat lora', 'bio'..."
-            className="flex-1 bg-transparent text-[#00ff41] outline-none font-mono text-[13px] placeholder:text-[#666666]"
-            autoFocus
-          />
+        <div className="flex items-center gap-1.5 text-[#9198a1]">
           <button
+            type="button"
             onClick={() => {
-              cyberAudio.playKeypress();
-              handleCommand(inputVal);
-              setInputVal('');
+              cyberAudio.playClick();
+              setIsMaximized(!isMaximized);
             }}
-            className="text-[#666666] hover:text-[#00ff41] p-1 cursor-pointer"
+            className="hover:text-[#f0f6fc] hover:bg-[#21262d] p-1.5 rounded-md cursor-pointer transition-colors"
+            title={isMaximized ? 'Restore' : 'Maximize'}
+            aria-label={isMaximized ? 'Restore window size' : 'Maximize window'}
           >
-            <CornerDownLeft size={14} />
+            {isMaximized ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              cyberAudio.playTerminalClose();
+              onClose();
+            }}
+            className="hover:text-[#f85149] hover:bg-[#21262d] p-1.5 rounded-md cursor-pointer transition-colors"
+            title="Close (Esc)"
+            aria-label="Close terminal"
+          >
+            <X size={15} />
           </button>
         </div>
       </div>
-    </div>
+
+      {/* Terminal Output Log Area */}
+      <div
+        className="flex-1 p-4 overflow-y-auto font-mono text-[12px] md:text-[13px] leading-relaxed flex flex-col gap-2 bg-[#0d1117]"
+        onClick={() => inputRef.current?.focus()}
+      >
+        {logs.map((log) => (
+          <div
+            key={log.id}
+            className={`whitespace-pre-wrap ${
+              log.type === 'in'
+                ? 'text-[#58a6ff] font-semibold'
+                : log.type === 'err'
+                ? 'text-[#f85149]'
+                : log.type === 'sys'
+                ? 'text-[#3fb950] font-medium'
+                : 'text-[#e6edf3]'
+            }`}
+          >
+            {log.text}
+          </div>
+        ))}
+        <div ref={bottomRef} />
+      </div>
+
+      {/* Terminal Input Prompt */}
+      <div className="bg-[#161b22] border-t border-[#30363d] px-4 py-2.5 flex items-center gap-2 font-mono text-[13px] shrink-0">
+        <span className="text-[#3fb950] font-bold select-none" aria-hidden="true">
+          $
+        </span>
+        <input
+          ref={inputRef}
+          type="text"
+          aria-label="Terminal command input"
+          value={inputVal}
+          onChange={(e) => setInputVal(e.target.value)}
+          onKeyDown={handleKeyDown}
+          placeholder="Type 'help', 'repos', 'cat lora', 'bio'..."
+          className="flex-1 bg-transparent text-[#f0f6fc] outline-none font-mono text-[13px] placeholder:text-[#6e7681]"
+          autoFocus
+        />
+        <button
+          type="button"
+          onClick={() => {
+            cyberAudio.playKeypress();
+            handleCommand(inputVal);
+            setInputVal('');
+          }}
+          className="text-[#9198a1] hover:text-[#58a6ff] p-1.5 rounded-md hover:bg-[#21262d] cursor-pointer transition-colors"
+          aria-label="Run command"
+        >
+          <CornerDownLeft size={14} />
+        </button>
+      </div>
+    </dialog>
   );
 };
