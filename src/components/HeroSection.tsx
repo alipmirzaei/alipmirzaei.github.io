@@ -1,44 +1,80 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   BookOpen,
-  Code2,
+  Check,
+  Copy,
   FlaskConical,
   Github,
   GraduationCap,
   Mail,
   MapPin,
-  Terminal,
+  Search,
 } from 'lucide-react';
-import { cyberAudio } from '../utils/audio';
-import { BIO_DATA } from '../data/portfolioData';
+import { uiAudio } from '../utils/audio';
+import { BIO_DATA, FEATURED_REPOSITORIES } from '../data/portfolioData';
 
 interface HeroSectionProps {
-  onOpenTerminal: () => void;
+  onOpenSearch: () => void;
 }
 
-export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenTerminal }) => {
+const DOMAIN_COLORS: Record<string, string> = {
+  'Time-Series': '#58a6ff',
+  'Computer Vision': '#3fb950',
+  'NLP & LLMs': '#a371f7',
+  'AI Copilot': '#f78166',
+  'Game AI & Search': '#d29922',
+};
+
+export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenSearch }) => {
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
   const handleResearchClick = (e: React.MouseEvent) => {
     e.preventDefault();
-    cyberAudio.playClick();
-    const el = document.getElementById('projects');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    uiAudio.playClick();
+    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
   };
+
+  const handleCopyEmail = () => {
+    uiAudio.playCopy();
+    navigator.clipboard.writeText(BIO_DATA.email);
+    setCopiedEmail(true);
+    setTimeout(() => setCopiedEmail(false), 2200);
+  };
+
+  // Compute real domain distribution across featured repositories
+  const domainDistribution = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const repo of FEATURED_REPOSITORIES) {
+      counts.set(repo.focus, (counts.get(repo.focus) || 0) + 1);
+    }
+    const total = FEATURED_REPOSITORIES.length;
+    return Array.from(counts.entries()).map(([focus, count]) => ({
+      focus,
+      count,
+      percent: Math.round((count / total) * 1000) / 10,
+      color: DOMAIN_COLORS[focus] || '#58a6ff',
+    }));
+  }, []);
 
   return (
     <section
       id="home"
       className="w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-12"
     >
-      {/* Profile & README Unified Single-Column GitHub Card */}
-      <div className="rounded-md border border-[#30363d] bg-[#161b22] overflow-hidden shadow-lg">
-        {/* Top Midnight-Slate Profile Header (Harmonized with Avatar Backdrop) */}
-        <div className="relative px-5 sm:px-8 py-7 sm:py-9 bg-gradient-to-br from-[#1b2436] via-[#161b22] to-[#131822] border-b border-[#30363d]">
+      {/* Unified Profile & README Card */}
+      <div className="rounded-md border border-[var(--gh-border)] bg-[var(--gh-surface)] overflow-hidden shadow-sm">
+        {/* Top Profile Header */}
+        <div
+          className="relative px-5 sm:px-8 py-7 sm:py-9 border-b border-[var(--gh-border)]"
+          style={{ background: 'var(--gh-hero-wash)' }}
+        >
           <div className="flex flex-col sm:flex-row sm:items-center gap-6">
             {/* GitHub Profile Portrait */}
             <div className="relative shrink-0 self-start sm:self-center">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[3px] bg-gradient-to-b from-[#30363d] to-[#1f293d] shadow-md">
+              <div
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[3px] shadow-md"
+                style={{ background: 'var(--gh-avatar-ring)' }}
+              >
                 <img
                   src="assets/avatar.jpg"
                   alt="Ali Mirzaei profile portrait"
@@ -49,70 +85,87 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenTerminal }) => {
               </div>
               <span
                 title="Active Research · Open to Collaborations"
-                className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#161b22] border border-[#30363d] flex items-center justify-center shadow"
+                className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[var(--gh-surface)] border border-[var(--gh-border)] flex items-center justify-center shadow"
               >
-                <span className="w-3 h-3 rounded-full bg-[#3fb950]" />
+                <span className="w-3 h-3 rounded-full bg-[var(--gh-green)]" />
               </span>
             </div>
 
-            {/* Identity & Role */}
+            {/* Identity & Metadata */}
             <div className="flex-1 min-w-0">
               <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
                 <h1
                   id="hero-main-title"
-                  className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[-0.02em] text-[#f0f6fc]"
+                  className="text-2xl sm:text-3xl lg:text-[32px] font-bold tracking-[-0.02em] text-[var(--gh-text)]"
                 >
                   {BIO_DATA.name}
                 </h1>
-                <span className="font-mono text-xs sm:text-sm text-[#9198a1] bg-[#0d1117]/80 border border-[#30363d] px-2.5 py-0.5 rounded-full">
+                <span className="font-mono text-xs sm:text-sm text-[var(--gh-muted)] bg-[var(--gh-canvas)] border border-[var(--gh-border)] px-2.5 py-0.5 rounded-full">
                   @{BIO_DATA.githubUsername}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#3fb950] bg-[#238636]/15 border border-[#3fb950]/40 px-2.5 py-0.5 rounded-full">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#3fb950]" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--gh-green)] bg-[var(--gh-green-tint)] border border-[var(--gh-green-border)] px-2.5 py-0.5 rounded-full">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--gh-green)]" />
                   Open to Research &amp; AI Collaborations
                 </span>
               </div>
 
-              <p className="text-base sm:text-lg font-medium text-[#58a6ff] mb-3">
+              <p className="text-base sm:text-lg font-medium text-[var(--gh-blue)] mb-3">
                 {BIO_DATA.headline}
               </p>
 
-              {/* Profile Quick Metadata Row */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#9198a1]">
+              {/* Metadata & Inline Quick-Copy Email */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[var(--gh-muted)]">
                 <span className="inline-flex items-center gap-1.5">
-                  <GraduationCap size={15} className="text-[#9198a1] shrink-0" />
+                  <GraduationCap size={15} className="shrink-0" aria-hidden="true" />
                   <span>M.Sc. Data Mining · SBU</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <MapPin size={15} className="text-[#9198a1] shrink-0" />
+                  <MapPin size={15} className="shrink-0" aria-hidden="true" />
                   <span>B.Sc. Computer Science · FUM</span>
                 </span>
-                <a
-                  href={BIO_DATA.emailUrl}
-                  onClick={() => cyberAudio.playClick()}
-                  onMouseEnter={() => cyberAudio.playHover()}
-                  className="inline-flex items-center gap-1.5 text-[#f0f6fc] hover:text-[#58a6ff] hover:underline transition-colors"
-                >
-                  <Mail size={14} className="text-[#9198a1] shrink-0" />
-                  <span>{BIO_DATA.email}</span>
-                </a>
+                <span className="inline-flex items-center gap-1.5">
+                  <a
+                    href={BIO_DATA.emailUrl}
+                    onClick={() => uiAudio.playClick()}
+                    onMouseEnter={() => uiAudio.playHover()}
+                    className="inline-flex items-center gap-1.5 text-[var(--gh-text)] hover:text-[var(--gh-blue)] hover:underline transition-colors"
+                  >
+                    <Mail size={14} className="text-[var(--gh-muted)] shrink-0" aria-hidden="true" />
+                    <span>{BIO_DATA.email}</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    onMouseEnter={() => uiAudio.playHover()}
+                    title="Copy email address"
+                    aria-label="Copy email address"
+                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded border border-[var(--gh-border)] bg-[var(--gh-canvas)] hover:border-[var(--gh-muted)] text-[11px] text-[var(--gh-muted)] hover:text-[var(--gh-text)] cursor-pointer transition-colors"
+                  >
+                    {copiedEmail ? (
+                      <Check size={11} className="text-[var(--gh-green)]" />
+                    ) : (
+                      <Copy size={11} />
+                    )}
+                    <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+                  </button>
+                </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Embedded GitHub Profile README.md Panel */}
-        <div className="bg-[#0d1117] px-5 sm:px-8 py-6 sm:py-7">
-          <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[#21262d]">
-            <div className="flex items-center gap-2 font-mono text-xs text-[#9198a1]">
-              <BookOpen size={14} className="text-[#9198a1]" />
+        {/* Embedded README.md Content */}
+        <div className="bg-[var(--gh-canvas)] px-5 sm:px-8 py-6 sm:py-7">
+          <div className="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-[var(--gh-border-muted)]">
+            <div className="flex items-center gap-2 font-mono text-xs text-[var(--gh-muted)]">
+              <BookOpen size={14} aria-hidden="true" />
               <span>
-                <span className="text-[#f0f6fc] font-medium">{BIO_DATA.githubUsername}</span>
+                <span className="text-[var(--gh-text)] font-medium">{BIO_DATA.githubUsername}</span>
                 {' / '}
-                <span className="text-[#f0f6fc]">README.md</span>
+                <span className="text-[var(--gh-text)]">README.md</span>
               </span>
             </div>
-            <span className="font-mono text-[11px] text-[#9198a1] bg-[#161b22] border border-[#30363d] px-2 py-0.5 rounded-md">
+            <span className="font-mono text-[11px] text-[var(--gh-muted)] bg-[var(--gh-surface)] border border-[var(--gh-border)] px-2 py-0.5 rounded-md">
               main
             </span>
           </div>
@@ -120,25 +173,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenTerminal }) => {
           <div className="space-y-3 max-w-[75ch] mb-6">
             <p
               id="hero-subtitle"
-              className="text-[16px] sm:text-[18px] text-[#f0f6fc] leading-relaxed font-medium"
+              className="text-[16px] sm:text-[18px] text-[var(--gh-text)] leading-relaxed font-medium"
             >
               {BIO_DATA.subheadline}
             </p>
-            <p className="text-[14px] sm:text-[15px] text-[#9198a1] leading-relaxed">
-              Graduate student in <strong className="text-[#f0f6fc] font-semibold">Data Mining</strong> at{' '}
-              <strong className="text-[#58a6ff] font-semibold">Shahid Beheshti University (SBU)</strong>, with a
-              B.Sc. in <strong className="text-[#f0f6fc] font-semibold">Computer Science</strong> from{' '}
-              <strong className="text-[#f0f6fc] font-semibold">Ferdowsi University of Mashhad (FUM)</strong>.
+            <p className="text-[14px] sm:text-[15px] text-[var(--gh-muted)] leading-relaxed">
+              Graduate student in{' '}
+              <strong className="text-[var(--gh-text)] font-semibold">Data Mining</strong> at{' '}
+              <strong className="text-[var(--gh-blue)] font-semibold">
+                Shahid Beheshti University (SBU)
+              </strong>
+              , with a B.Sc. in{' '}
+              <strong className="text-[var(--gh-text)] font-semibold">Computer Science</strong> from{' '}
+              <strong className="text-[var(--gh-text)] font-semibold">
+                Ferdowsi University of Mashhad (FUM)
+              </strong>
+              .
             </p>
           </div>
 
-          {/* Primary Actions */}
+          {/* Primary Action Controls */}
           <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
             <a
               id="hero-btn-view-research"
               href="#projects"
               onClick={handleResearchClick}
-              onMouseEnter={() => cyberAudio.playHover()}
+              onMouseEnter={() => uiAudio.playHover()}
               className="gh-btn-primary px-4 py-2.5 min-h-[40px]"
             >
               <FlaskConical size={16} />
@@ -150,8 +210,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenTerminal }) => {
               href={BIO_DATA.github}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => cyberAudio.playClick()}
-              onMouseEnter={() => cyberAudio.playHover()}
+              onClick={() => uiAudio.playClick()}
+              onMouseEnter={() => uiAudio.playHover()}
               className="gh-btn px-4 py-2.5 min-h-[40px]"
             >
               <Github size={16} />
@@ -160,35 +220,59 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenTerminal }) => {
 
             <button
               type="button"
-              id="hero-btn-terminal"
+              id="hero-btn-command-palette"
               onClick={() => {
-                cyberAudio.playTerminalOpen();
-                onOpenTerminal();
+                uiAudio.playSelect();
+                onOpenSearch();
               }}
-              onMouseEnter={() => cyberAudio.playHover()}
+              onMouseEnter={() => uiAudio.playHover()}
               className="gh-btn px-4 py-2.5 min-h-[40px]"
-              title="Launch Interactive Terminal (~)"
+              title="Open Quick Search (Ctrl+K or /)"
             >
-              <Terminal size={15} className="text-[#58a6ff]" />
-              <span>Open Terminal</span>
-              <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#0d1117] text-[#9198a1] border border-[#30363d]">
-                ~
+              <Search size={15} className="text-[var(--gh-blue)]" />
+              <span>Quick Jump</span>
+              <kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[var(--gh-canvas)] text-[var(--gh-muted)] border border-[var(--gh-border)]">
+                /
               </kbd>
             </button>
           </div>
 
-          {/* Factual Portfolio Quick Index Strip */}
-          <div className="mt-6 pt-5 border-t border-[#21262d] flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#9198a1]">
-            <span className="inline-flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#3572A5]" />
-              <span>PyTorch &amp; Python Research</span>
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <Code2 size={14} className="text-[#58a6ff]" />
-              <span>6 Featured Repositories</span>
-            </span>
-            <span>4 Core Technical Domains</span>
-            <span>PEFT / LoRA · Time-Series · ViT · RAG</span>
+          {/* GitHub-Style Domain Distribution Bar (Computed from Featured Repos) */}
+          <div className="mt-6 pt-5 border-t border-[var(--gh-border-muted)]">
+            <div className="flex items-center justify-between text-xs text-[var(--gh-muted)] mb-2">
+              <span className="font-medium text-[var(--gh-text)]">Research Focus Breakdown</span>
+              <span className="font-mono">{FEATURED_REPOSITORIES.length} Pinned Systems</span>
+            </div>
+
+            <div
+              className="w-full h-2 rounded-full overflow-hidden flex gap-[2px] bg-[var(--gh-border-muted)]"
+              role="img"
+              aria-label="Research focus distribution across 6 pinned repositories"
+            >
+              {domainDistribution.map((d) => (
+                <div
+                  key={d.focus}
+                  style={{ width: `${d.percent}%`, backgroundColor: d.color }}
+                  title={`${d.focus}: ${d.count} repositories (${d.percent}%)`}
+                />
+              ))}
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+              {domainDistribution.map((d) => (
+                <span key={d.focus} className="inline-flex items-center gap-1.5">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: d.color }}
+                    aria-hidden="true"
+                  />
+                  <span className="font-medium text-[var(--gh-text)]">{d.focus}</span>
+                  <span className="font-mono text-[var(--gh-muted)] tabular-nums">
+                    {d.percent}%
+                  </span>
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </div>

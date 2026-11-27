@@ -1,33 +1,90 @@
 @import "tailwindcss";
 
 @theme {
-  --color-gh-canvas: #0d1117;
-  --color-gh-inset: #010409;
-  --color-gh-surface: #161b22;
-  --color-gh-elevated: #1c2128;
-  --color-gh-control: #21262d;
-  --color-gh-border: #30363d;
-  --color-gh-border-muted: #21262d;
-  --color-gh-text: #f0f6fc;
-  --color-gh-muted: #9198a1;
-  --color-gh-blue: #58a6ff;
-  --color-gh-blue-emphasis: #1f6feb;
-  --color-gh-green: #3fb950;
-  --color-gh-green-btn: #238636;
-  --color-gh-green-btn-hover: #2ea043;
-  --color-gh-purple: #a371f7;
-  --color-gh-red: #f85149;
-
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "Noto Sans", Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
   accent-color: #58a6ff;
+
+  /* Default dark values with media & light-dark() support */
+  --gh-canvas: #0d1117;
+  --gh-inset: #010409;
+  --gh-surface: #161b22;
+  --gh-surface-card: #0d1117;
+  --gh-elevated: #1c2128;
+  --gh-control: #21262d;
+  --gh-control-hover: #30363d;
+  --gh-border: #30363d;
+  --gh-border-muted: #21262d;
+  --gh-text: #f0f6fc;
+  --gh-text-body: #e6edf3;
+  --gh-muted: #9198a1;
+  --gh-subtle: #6e7681;
+  --gh-blue: #58a6ff;
+  --gh-blue-emphasis: #1f6feb;
+  --gh-green: #3fb950;
+  --gh-green-btn: #238636;
+  --gh-green-btn-hover: #2ea043;
+  --gh-green-tint: rgba(35, 134, 54, 0.15);
+  --gh-green-border: rgba(63, 185, 80, 0.4);
+  --gh-red: #f85149;
+  --gh-red-tint: rgba(248, 81, 73, 0.12);
+  --gh-topic-bg: rgba(56, 139, 253, 0.15);
+  --gh-topic-border: rgba(56, 139, 253, 0.25);
+  --gh-selection-bg: rgba(31, 111, 235, 0.38);
+  --gh-avatar-ring: linear-gradient(180deg, #30363d 0%, #1f293d 100%);
+  --gh-hero-wash: linear-gradient(135deg, #1b2436 0%, #161b22 55%, #131822 100%);
+  --gh-body-ambient: radial-gradient(ellipse 85% 460px at 50% -60px, rgba(36, 53, 88, 0.34), rgba(22, 27, 34, 0.12) 55%, transparent 78%);
   --scrollbar-track: #0d1117;
   --scrollbar-thumb: #30363d;
+
+  @supports (color: light-dark(white, black)) {
+    --gh-canvas: light-dark(#ffffff, #0d1117);
+    --gh-inset: light-dark(#f6f8fa, #010409);
+    --gh-surface: light-dark(#f6f8fa, #161b22);
+    --gh-surface-card: light-dark(#ffffff, #0d1117);
+    --gh-elevated: light-dark(#eef1f4, #1c2128);
+    --gh-control: light-dark(#f6f8fa, #21262d);
+    --gh-control-hover: light-dark(#eaeef2, #30363d);
+    --gh-border: light-dark(#d0d7de, #30363d);
+    --gh-border-muted: light-dark(#d8dee4, #21262d);
+    --gh-text: light-dark(#1f2328, #f0f6fc);
+    --gh-text-body: light-dark(#24292f, #e6edf3);
+    --gh-muted: light-dark(#59636e, #9198a1);
+    --gh-subtle: light-dark(#6e7781, #6e7681);
+    --gh-blue: light-dark(#0969da, #58a6ff);
+    --gh-blue-emphasis: light-dark(#0969da, #1f6feb);
+    --gh-green: light-dark(#1a7f37, #3fb950);
+    --gh-green-btn: light-dark(#1f883d, #238636);
+    --gh-green-btn-hover: light-dark(#1a7f37, #2ea043);
+    --gh-green-tint: light-dark(rgba(26, 127, 55, 0.1), rgba(35, 134, 54, 0.15));
+    --gh-green-border: light-dark(rgba(26, 127, 55, 0.35), rgba(63, 185, 80, 0.4));
+    --gh-red: light-dark(#cf222e, #f85149);
+    --gh-red-tint: light-dark(rgba(207, 34, 46, 0.1), rgba(248, 81, 73, 0.12));
+    --gh-topic-bg: light-dark(#ddf4ff, rgba(56, 139, 253, 0.15));
+    --gh-topic-border: light-dark(#b6e3ff, rgba(56, 139, 253, 0.25));
+    --gh-selection-bg: light-dark(rgba(9, 105, 218, 0.2), rgba(31, 111, 235, 0.38));
+    --scrollbar-track: light-dark(#f6f8fa, #0d1117);
+    --scrollbar-thumb: light-dark(#afb8c1, #30363d);
+  }
+
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+  accent-color: #58a6ff;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+  accent-color: #0969da;
+  --gh-avatar-ring: linear-gradient(180deg, #d0d7de 0%, #afb8c1 100%);
+  --gh-hero-wash: linear-gradient(135deg, #eef3fb 0%, #f6f8fa 55%, #eaeef5 100%);
+  --gh-body-ambient: radial-gradient(ellipse 85% 420px at 50% -60px, rgba(9, 105, 218, 0.08), transparent 72%);
 }
 
 @supports not (scrollbar-color: auto) {
@@ -43,9 +100,6 @@
     border-radius: 6px;
     border: 2px solid var(--scrollbar-track);
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background: #484f58;
-  }
 }
 
 html {
@@ -54,41 +108,33 @@ html {
 }
 
 body {
-  background-color: #0d1117;
-  color: #f0f6fc;
+  background-color: var(--gh-canvas);
+  color: var(--gh-text);
   font-family: var(--font-sans);
-  /* Subtle midnight navy-slate wash derived from the avatar backdrop */
-  background-image: radial-gradient(
-    ellipse 85% 460px at 50% -60px,
-    rgba(36, 53, 88, 0.34),
-    rgba(22, 27, 34, 0.12) 55%,
-    transparent 78%
-  );
+  background-image: var(--gh-body-ambient);
   background-repeat: no-repeat;
 }
 
 ::selection {
-  background-color: rgba(31, 111, 235, 0.4);
-  color: #f0f6fc;
+  background-color: var(--gh-selection-bg);
+  color: var(--gh-text);
 }
 
-/* Accessible high-contrast focus ring */
 :focus-visible {
-  outline: 2px solid #58a6ff;
+  outline: 2px solid var(--gh-blue);
   outline-offset: 2px;
 }
 
 /* GitHub Primer surface & control primitives */
 .gh-card {
-  background-color: #161b22;
-  border: 1px solid #30363d;
+  background-color: var(--gh-surface);
+  border: 1px solid var(--gh-border);
   border-radius: 6px;
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .gh-card-interactive:hover {
-  border-color: #484f58;
-  background-color: #191f27;
+  border-color: var(--gh-muted);
 }
 
 .gh-btn {
@@ -100,20 +146,16 @@ body {
   font-weight: 500;
   line-height: 20px;
   border-radius: 6px;
-  border: 1px solid rgba(240, 246, 252, 0.12);
-  background-color: #21262d;
-  color: #f0f6fc;
+  border: 1px solid var(--gh-border);
+  background-color: var(--gh-control);
+  color: var(--gh-text);
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   cursor: pointer;
 }
 
 .gh-btn:hover {
-  background-color: #30363d;
-  border-color: #8b949e;
-}
-
-.gh-btn:active {
-  background-color: #282e33;
+  background-color: var(--gh-control-hover);
+  border-color: var(--gh-muted);
 }
 
 .gh-btn-primary {
@@ -125,19 +167,15 @@ body {
   font-weight: 600;
   line-height: 20px;
   border-radius: 6px;
-  border: 1px solid rgba(240, 246, 252, 0.14);
-  background-color: #238636;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--gh-green-btn);
   color: #ffffff;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition: background-color 140ms ease;
   cursor: pointer;
 }
 
 .gh-btn-primary:hover {
-  background-color: #2ea043;
-}
-
-.gh-btn-primary:active {
-  background-color: #26843b;
+  background-color: var(--gh-green-btn-hover);
 }
 
 /* Native <dialog> modal scroll containment (per modern-web-guidance) */
@@ -146,7 +184,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(1, 4, 9, 0.72);
+  background-color: rgba(1, 4, 9, 0.65);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
@@ -155,7 +193,7 @@ dialog::backdrop {
 /* Form validity states after user interaction */
 input:not([type="range"]):user-invalid,
 textarea:user-invalid {
-  border-color: #f85149;
+  border-color: var(--gh-red);
 }
 
 @media (prefers-reduced-motion: reduce) {

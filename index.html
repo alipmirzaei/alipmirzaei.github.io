@@ -4,7 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0d1117" />
+    <script>
+      try {
+        var storedScheme = localStorage.getItem('alipmirzaei_color_scheme');
+        if (storedScheme === 'light' || storedScheme === 'dark' || storedScheme === 'light dark') {
+          document.querySelector('meta[name="color-scheme"]').content = storedScheme;
+        }
+      } catch (e) {}
+    </script>
     <title>Ali Mirzaei (alipmirzaei) · Portfolio</title>
     <meta name="description" content="Portfolio of Ali Mirzaei, AI &amp; Data Science researcher and M.Sc. student in Data Mining at Shahid Beheshti University." />
     <meta property="og:title" content="Ali Mirzaei (alipmirzaei) · Portfolio" />
@@ -16,7 +23,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#0d1117] text-[#f0f6fc] antialiased selection:bg-[#1f6feb]/40 selection:text-[#f0f6fc]">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
