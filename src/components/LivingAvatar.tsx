@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
 import { uiAudio } from '../utils/audio';
 
 type IdleClipId = 'idle-calm' | 'idle-blink' | 'idle-think';
@@ -68,7 +67,6 @@ interface LivingAvatarProps {
 
 export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
   const reducedMotion = usePrefersReducedMotion();
-  const [isPaused, setIsPaused] = useState(false);
   const [activeClip, setActiveClip] = useState<ClipId | null>(null);
   const [isVisible, setIsVisible] = useState(true);
 
@@ -85,9 +83,12 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
   const hasLeftViewportRef = useRef(false);
   const hasPlayedInitialWaveRef = useRef(false);
   const pendingWaveRef = useRef(false);
+  const queuedWaveRef = useRef(false);
   const lastWaveAtRef = useRef(0);
   const mountedRef = useRef(true);
-  const motionDisabledRef = useRef(reducedMotion || isPaused);
+  const reducedMotionRef = useRef(reducedMotion);
+
+  reducedMotionRef.current = reducedMotion;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -96,11 +97,7 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
     };
   }, []);
 
-  const motionDisabled = reducedMotion || isPaused;
-  motionDisabledRef.current = motionDisabled;
-
   const pickNextIdle = useCallback((): IdleClipId => {
-    // Only consider clips that already have frame data decoded to avoid gaps
     const readyPool = IDLE_CLIPS.filter((clip) => {
       const el = videoRefs.current[clip.id];
       return el && el.readyState >= 2;
@@ -124,74 +121,61 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
     return activePool[0].id;
   }, []);
 
-  const startClip = useCallback(
-    (clipId: ClipId) => {
-      if (!mountedRef.current || motionDisabledRef.current) return;
-      const el = videoRefs.current[clipId];
-      if (!el) return;
+  const startClip = useCallback((clipId: ClipId) => {
+    if (!mountedRef.current || reducedMotionRef.current) return;
+    const el = videoRefs.current[clipId];
+    if (!el) return;
 
-      if (el.readyState >= 1) {
-        try {
-          el.currentTime = 0;
-        } catch {
-          // ignore seek errors prior to metadata
-        }
+    if (el.readyState >= 1) {
+      try {
+        el.currentTime = 0;
+      } catch {
+        // ignore seek errors prior to metadata
       }
+    }
 
-      const playPromise = el.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise
-          .then(() => {
-            if (!mountedRef.current || motionDisabledRef.current) {
-              el.pause();
-              return;
-            }
-            if (clipId === 'wave') {
-              pendingWaveRef.current = false;
-            }
-            activeClipRef.current = clipId;
-            setActiveClip(clipId);
-            if (clipId !== 'wave') {
-              lastIdleRef.current = clipId;
-            }
-          })
-          .catch(() => {
-            // Autoplay blocked or aborted: keep static poster visible cleanly
-            if (clipId !== 'idle-calm') {
-              activeClipRef.current = null;
-              setActiveClip(null);
-            }
-          });
-      } else {
-        if (clipId === 'wave') {
-          pendingWaveRef.current = false;
-        }
-        activeClipRef.current = clipId;
-        setActiveClip(clipId);
-        if (clipId !== 'wave') {
-          lastIdleRef.current = clipId;
-        }
+    const playPromise = el.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          if (!mountedRef.current || reducedMotionRef.current) {
+            el.pause();
+            return;
+          }
+          if (clipId === 'wave') {
+            pendingWaveRef.current = false;
+          }
+          activeClipRef.current = clipId;
+          setActiveClip(clipId);
+          if (clipId !== 'wave') {
+            lastIdleRef.current = clipId;
+          }
+        })
+        .catch(() => {
+          if (clipId !== 'idle-calm') {
+            activeClipRef.current = null;
+            setActiveClip(null);
+          }
+        });
+    } else {
+      if (clipId === 'wave') {
+        pendingWaveRef.current = false;
       }
-    },
-    []
-  );
-
-  const triggerWave = useCallback(
-    (manual = false) => {
-      if (reducedMotion) return;
-      if (manual && isPaused) {
-        motionDisabledRef.current = false;
-        setIsPaused(false);
-      } else if (motionDisabledRef.current) {
-        return;
+      activeClipRef.current = clipId;
+      setActiveClip(clipId);
+      if (clipId !== 'wave') {
+        lastIdleRef.current = clipId;
       }
+    }
+  }, []);
 
-      lastWaveAtRef.current = Date.now();
-      pendingWaveRef.current = true;
-      startClip('wave');
-    },
-    [isPaused, reducedMotion, startClip]
-  );
+  const triggerImmediateWave = useCallback(() => {
+    if (reducedMotionRef.current) return;
+    queuedWaveRef.current = false;
+    lastWaveAtRef.current = Date.now();
+    pendingWaveRef.current = true;
+    startClip('wave');
+  }, [startClip]);
 
   // Park and rewind inactive video elements at frame 0 after a clip change
   useEffect(() => {
@@ -210,30 +194,18 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
     }
   }, [activeClip]);
 
-  // Pause all clips when user pauses, enables reduced motion, scrolls offscreen, or hides tab
+  // Reset to resting frame offscreen or under reduced motion
   useEffect(() => {
-    if (motionDisabled || !isVisible) {
+    if (reducedMotion || !isVisible) {
       for (const clip of CLIPS) {
         const el = videoRefs.current[clip.id];
         if (el && !el.paused) el.pause();
       }
-      if (motionDisabled) {
-        activeClipRef.current = null;
-        setActiveClip(null);
-      }
-      return;
+      queuedWaveRef.current = false;
+      activeClipRef.current = null;
+      setActiveClip(null);
     }
-
-    // Resumed & visible: continue or start idle if nothing active
-    if (!activeClipRef.current && hasPlayedInitialWaveRef.current) {
-      startClip(pickNextIdle());
-    } else if (activeClipRef.current) {
-      const currentEl = videoRefs.current[activeClipRef.current];
-      if (currentEl && currentEl.paused) {
-        currentEl.play().catch(() => {});
-      }
-    }
-  }, [isVisible, motionDisabled, pickNextIdle, startClip]);
+  }, [isVisible, reducedMotion]);
 
   // Tab visibility guard
   useEffect(() => {
@@ -243,7 +215,7 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
           const el = videoRefs.current[clip.id];
           if (el && !el.paused) el.pause();
         }
-      } else if (document.visibilityState === 'visible' && isVisible && !motionDisabled) {
+      } else if (document.visibilityState === 'visible' && isVisible && !reducedMotionRef.current) {
         const current = activeClipRef.current;
         if (current) {
           videoRefs.current[current]?.play().catch(() => {});
@@ -252,15 +224,15 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
     };
     document.addEventListener('visibilitychange', onVisibilityChange);
     return () => document.removeEventListener('visibilitychange', onVisibilityChange);
-  }, [isVisible, motionDisabled]);
+  }, [isVisible]);
 
   // Trigger wave on initial viewport view AND whenever user scrolls away and returns
   useEffect(() => {
     const target = containerRef.current;
     if (!target || typeof IntersectionObserver === 'undefined') {
-      if (!hasPlayedInitialWaveRef.current && !motionDisabled) {
+      if (!hasPlayedInitialWaveRef.current && !reducedMotion) {
         hasPlayedInitialWaveRef.current = true;
-        triggerWave(false);
+        triggerImmediateWave();
       }
       return;
     }
@@ -270,7 +242,7 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
         const entry = entries[0];
         if (!entry) return;
 
-        if (!entry.isIntersecting || entry.intersectionRatio < 0.05) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.02) {
           setIsVisible(false);
           if (hasPlayedInitialWaveRef.current) {
             hasLeftViewportRef.current = true;
@@ -280,11 +252,11 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
 
         if (entry.intersectionRatio >= 0.35) {
           setIsVisible(true);
-          if (motionDisabled) return;
+          if (reducedMotionRef.current) return;
 
           if (!hasPlayedInitialWaveRef.current) {
             hasPlayedInitialWaveRef.current = true;
-            triggerWave(false);
+            triggerImmediateWave();
             return;
           }
 
@@ -292,28 +264,33 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
             hasLeftViewportRef.current = false;
             const elapsed = Date.now() - lastWaveAtRef.current;
             if (elapsed >= WAVE_COOLDOWN_MS) {
-              triggerWave(false);
+              triggerImmediateWave();
             } else if (!activeClipRef.current) {
               startClip(pickNextIdle());
             }
           }
         }
       },
-      { threshold: [0, 0.05, 0.35, 0.7] }
+      { threshold: [0, 0.02, 0.35, 0.7] }
     );
 
     observer.observe(target);
     return () => observer.disconnect();
-  }, [motionDisabled, pickNextIdle, startClip, triggerWave]);
+  }, [pickNextIdle, reducedMotion, startClip, triggerImmediateWave]);
 
   const handleClipEnded = (endedId: ClipId) => {
-    if (endedId !== activeClipRef.current || motionDisabled || !isVisible) return;
-    const nextIdle = pickNextIdle();
-    startClip(nextIdle);
+    if (endedId !== activeClipRef.current || reducedMotionRef.current || !isVisible) return;
+
+    if (queuedWaveRef.current) {
+      triggerImmediateWave();
+      return;
+    }
+
+    startClip(pickNextIdle());
   };
 
   const handleWaveCanPlay = () => {
-    if (!motionDisabled && isVisible && pendingWaveRef.current) {
+    if (!reducedMotionRef.current && isVisible && pendingWaveRef.current) {
       startClip('wave');
     }
   };
@@ -321,17 +298,22 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
   const handleReplayClick = () => {
     if (reducedMotion) return;
     uiAudio.playSelect();
-    triggerWave(true);
-  };
 
-  const handleTogglePause = () => {
-    uiAudio.playToggle();
-    setIsPaused((prev) => !prev);
+    // If a clip is currently mid-loop, queue the wave so it plays seamlessly when the loop finishes
+    if (activeClipRef.current) {
+      const currentEl = videoRefs.current[activeClipRef.current];
+      if (currentEl && !currentEl.ended) {
+        queuedWaveRef.current = true;
+        return;
+      }
+    }
+
+    triggerImmediateWave();
   };
 
   return (
     <div ref={containerRef} className="relative shrink-0 self-start sm:self-center">
-      {/* Main Interactive Portrait Frame (click to replay greeting) */}
+      {/* Interactive Portrait Frame (click queues a seamless greeting wave) */}
       <button
         type="button"
         onClick={handleReplayClick}
@@ -340,7 +322,7 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
         aria-label={
           reducedMotion
             ? alt
-            : `${alt} — click to replay greeting animation`
+            : `${alt} — click to queue greeting wave`
         }
         title={reducedMotion ? alt : 'Click to wave'}
         className={`group relative block w-[140px] sm:w-[164px] aspect-[10/9] rounded-[18px] p-[3px] shadow-md transition-transform duration-200 ${
@@ -351,7 +333,7 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
         style={{ background: 'var(--gh-avatar-ring)' }}
       >
         <div className="relative w-full h-full rounded-[15px] overflow-hidden bg-[#182032]">
-          {/* Base crisp poster matching exact frame-0 geometry (visible on load & reduced-motion) */}
+          {/* Base crisp poster matching exact frame-0 geometry */}
           <img
             src={POSTER_WEBP}
             alt={alt}
@@ -364,7 +346,7 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
           {/* Pre-mounted video pool clipped tightly inside frame */}
           {!reducedMotion &&
             CLIPS.map((clip) => {
-              const isActive = activeClip === clip.id && !isPaused;
+              const isActive = activeClip === clip.id;
               return (
                 <video
                   key={clip.id}
@@ -400,20 +382,6 @@ export const LivingAvatar: React.FC<LivingAvatarProps> = ({ alt }) => {
       >
         <span className="w-3 h-3 rounded-full bg-[var(--gh-green)]" />
       </span>
-
-      {/* WCAG 2.2.2 Pause / Play control for continuous (>5s) portrait motion */}
-      {!reducedMotion && (
-        <button
-          type="button"
-          onClick={handleTogglePause}
-          onMouseEnter={() => uiAudio.playHover()}
-          aria-label={isPaused ? 'Play avatar animation' : 'Pause avatar animation'}
-          title={isPaused ? 'Play avatar animation' : 'Pause avatar animation'}
-          className="absolute -bottom-1 -left-1 z-20 w-6 h-6 rounded-full bg-[var(--gh-surface)] hover:bg-[var(--gh-control-hover)] border border-[var(--gh-border)] text-[var(--gh-muted)] hover:text-[var(--gh-text)] flex items-center justify-center shadow transition-colors cursor-pointer"
-        >
-          {isPaused ? <Play size={11} className="translate-x-[0.5px]" /> : <Pause size={11} />}
-        </button>
-      )}
     </div>
   );
 };
