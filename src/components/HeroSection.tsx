@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { uiAudio } from '../utils/audio';
 import { BIO_DATA, FEATURED_REPOSITORIES } from '../data/portfolioData';
+import { LivingAvatar } from './LivingAvatar';
 
 interface HeroSectionProps {
   onOpenSearch: () => void;
@@ -69,27 +70,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenSearch }) => {
           style={{ background: 'var(--gh-hero-wash)' }}
         >
           <div className="flex flex-col sm:flex-row sm:items-center gap-6">
-            {/* GitHub Profile Portrait */}
-            <div className="relative shrink-0 self-start sm:self-center">
-              <div
-                className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[3px] shadow-md"
-                style={{ background: 'var(--gh-avatar-ring)' }}
-              >
-                <img
-                  src="assets/avatar.jpg"
-                  alt="Ali Mirzaei profile portrait"
-                  width={112}
-                  height={112}
-                  className="w-full h-full rounded-full object-cover bg-[#182032]"
-                />
-              </div>
-              <span
-                title="Active Research · Open to Collaborations"
-                className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[var(--gh-surface)] border border-[var(--gh-border)] flex items-center justify-center shadow"
-              >
-                <span className="w-3 h-3 rounded-full bg-[var(--gh-green)]" />
-              </span>
-            </div>
+            {/* Living GitHub Profile Portrait */}
+            <LivingAvatar alt="Ali Mirzaei 3D profile portrait" />
 
             {/* Identity & Metadata */}
             <div className="flex-1 min-w-0">
