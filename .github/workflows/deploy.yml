@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: ["main"]
+  schedule:
+    # Daily sync so newly pinned/unpinned GitHub repositories update automatically
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -28,6 +31,13 @@ jobs:
 
       - name: Install dependencies
         run: npm install
+
+      - name: Sync pinned GitHub repositories
+        env:
+          GITHUB_USERNAME: ${{ github.repository_owner }}
+          GH_PIN_TOKEN: ${{ secrets.GH_PIN_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/sync-pinned-repos.mjs --allow-fallback
 
       - name: Build with Vite
         run: npm run build

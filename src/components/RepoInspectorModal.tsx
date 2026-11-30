@@ -5,26 +5,21 @@ import {
   Copy,
   ExternalLink,
   FileText,
+  GitFork,
   Github,
   Layers,
+  Star,
   TerminalSquare,
   X,
 } from 'lucide-react';
 import { FeaturedRepo } from '../types';
 import { uiAudio } from '../utils/audio';
+import { getFocusColor } from '../data/repoTheme';
 
 interface RepoInspectorModalProps {
   repo: FeaturedRepo | null;
   onClose: () => void;
 }
-
-const FOCUS_COLOR_MAP: Record<string, string> = {
-  'Computer Vision': '#3fb950',
-  'NLP & LLMs': '#a371f7',
-  'Time-Series': '#58a6ff',
-  'AI Copilot': '#f78166',
-  'Game AI & Search': '#d29922',
-};
 
 export const RepoInspectorModal: React.FC<RepoInspectorModalProps> = ({ repo, onClose }) => {
   const dialogRef = useRef<HTMLDialogElement | null>(null);
@@ -59,7 +54,7 @@ export const RepoInspectorModal: React.FC<RepoInspectorModalProps> = ({ repo, on
     setTimeout(() => setCopiedLogs(false), 2200);
   };
 
-  const dotColor = repo ? FOCUS_COLOR_MAP[repo.focus] || '#58a6ff' : '#58a6ff';
+  const dotColor = repo ? getFocusColor(repo.focus) : '#58a6ff';
 
   return (
     <dialog
@@ -132,6 +127,21 @@ export const RepoInspectorModal: React.FC<RepoInspectorModalProps> = ({ repo, on
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="font-mono">{repo.code}</span>
+                {typeof repo.stars === 'number' && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1 font-mono">
+                      <Star size={12} className="text-[#d29922]" aria-hidden="true" />
+                      <span>{repo.stars}</span>
+                    </span>
+                  </>
+                )}
+                {typeof repo.forks === 'number' && (
+                  <span className="inline-flex items-center gap-1 font-mono">
+                    <GitFork size={12} aria-hidden="true" />
+                    <span>{repo.forks}</span>
+                  </span>
+                )}
               </div>
 
               <p className="text-sm sm:text-[15px] text-[var(--gh-text-body)] leading-relaxed mb-4">
@@ -155,7 +165,9 @@ export const RepoInspectorModal: React.FC<RepoInspectorModalProps> = ({ repo, on
               <div>
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--gh-muted)] mb-2.5 flex items-center gap-1.5">
                   <Layers size={13} className="text-[var(--gh-blue)]" aria-hidden="true" />
-                  <span>Reported Benchmarks &amp; Parameters</span>
+                  <span>
+                    {repo.isAutoSynced ? 'GitHub Repository Snapshot' : 'Reported Benchmarks & Parameters'}
+                  </span>
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {repo.metrics.map((m, idx) => (
@@ -198,7 +210,7 @@ export const RepoInspectorModal: React.FC<RepoInspectorModalProps> = ({ repo, on
               <div className="flex items-center justify-between mb-2">
                 <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--gh-muted)] flex items-center gap-1.5">
                   <TerminalSquare size={13} className="text-[var(--gh-blue)]" aria-hidden="true" />
-                  <span>Evaluation Output</span>
+                  <span>{repo.isAutoSynced ? 'GitHub Sync Snapshot' : 'Evaluation Output'}</span>
                 </h2>
                 <button
                   type="button"

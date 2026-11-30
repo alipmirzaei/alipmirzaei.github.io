@@ -7,6 +7,8 @@ export interface ResearchInterest {
   icon: 'timeline' | 'vision' | 'agent' | 'data';
 }
 
+export type RepoIconType = 'vision' | 'nlp' | 'timeseries' | 'weather' | 'copilot' | 'gameai' | 'rag' | 'code';
+
 export interface FeaturedRepo {
   id: string;
   code: string;
@@ -15,7 +17,12 @@ export interface FeaturedRepo {
   focus: string;
   description: string;
   stack: string[];
-  iconType: 'vision' | 'nlp' | 'timeseries' | 'weather' | 'copilot' | 'gameai';
+  iconType: RepoIconType;
+  stars?: number;
+  forks?: number;
+  language?: string;
+  updatedAt?: string;
+  isAutoSynced?: boolean;
   metrics?: { label: string; value: string }[];
   telemetryLogs: string[];
   keyHighlights: string[];

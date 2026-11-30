@@ -1,0 +1,309 @@
+{
+  "username": "alipmirzaei",
+  "syncedAt": "2026-11-30T13:55:46.652Z",
+  "source": "profile-html+rest",
+  "repositories": [
+    {
+      "id": "repo-01",
+      "code": "REPO_01",
+      "name": "AutomatedCustomerSupport",
+      "repoUrl": "https://github.com/alipmirzaei/AutomatedCustomerSupport",
+      "focus": "RAG & Agentic AI",
+      "description": "RAG-based support chatbot built with DSPy, ChromaDB, Sentence-Transformers, and RAGAS evaluation",
+      "stack": [
+        "Python",
+        "ChromaDB",
+        "DSPy",
+        "LLM",
+        "RAG"
+      ],
+      "iconType": "rag",
+      "stars": 1,
+      "forks": 0,
+      "language": "Python",
+      "updatedAt": "2026-11-28T21:24:27Z",
+      "isAutoSynced": true,
+      "metrics": [
+        {
+          "label": "LANGUAGE",
+          "value": "Python"
+        },
+        {
+          "label": "STARS",
+          "value": "1"
+        },
+        {
+          "label": "FORKS",
+          "value": "0"
+        },
+        {
+          "label": "UPDATED",
+          "value": "Nov 2026"
+        }
+      ],
+      "telemetryLogs": [
+        "[GITHUB] Synced pinned repository: alipmirzaei/AutomatedCustomerSupport",
+        "[STACK] Primary: Python | Topics: Python, ChromaDB, DSPy, LLM, RAG",
+        "[STATS] Stars: 1 | Forks: 0 | Updated: Nov 2026",
+        "[README] Documented sections: Project Overview & Workflow / File Descriptions / Evaluation Metrics"
+      ],
+      "keyHighlights": [
+        "Data Preprocessing (preprocessingdb.py)",
+        "Vector Database Indexing (index_chats.py)",
+        "RAG Chatbot Application (ragSupport.py & ragSupportTv.py)",
+        "Evaluation (ragSupportEval.py & modelEvaluation.py)"
+      ]
+    },
+    {
+      "id": "repo-02",
+      "code": "REPO_02",
+      "name": "LibPilot",
+      "repoUrl": "https://github.com/alipmirzaei/LibPilot",
+      "focus": "AI Copilot",
+      "description": "Conversational AI library assistant translating natural language queries into data lookups",
+      "stack": [
+        "Python",
+        "LLM Integration",
+        "Vector Search"
+      ],
+      "iconType": "copilot",
+      "stars": 0,
+      "forks": 0,
+      "language": "Python",
+      "updatedAt": "2026-11-28T21:24:30Z",
+      "isAutoSynced": false,
+      "metrics": [
+        {
+          "label": "RETRIEVAL",
+          "value": "Hybrid RAG"
+        },
+        {
+          "label": "CITATIONS",
+          "value": "Strict Line"
+        },
+        {
+          "label": "QUERY LAT",
+          "value": "380ms"
+        },
+        {
+          "label": "ENGINE",
+          "value": "Vector Store"
+        }
+      ],
+      "telemetryLogs": [
+        "[INDEX] Parsing technical documentation markdown and code docstrings... OK",
+        "[CHUNKING] Recursive token-aware document chunking (size=512, overlap=64)",
+        "[VECTOR_DB] Upserting document vector embeddings into dense indexed store",
+        "[QUERY] User query dispatched: \"How to configure custom loss penalty?\"",
+        "[RESPONSE] Grounded synthesis complete with 3 verified documentation citations."
+      ],
+      "keyHighlights": [
+        "Built a document retrieval-augmented generation (RAG) pipeline tailored for navigating library APIs and docs.",
+        "Implemented token-efficient embedding index search with exact citation referencing to prevent hallucinations.",
+        "Designed an interactive CLI & conversational interface for natural language query execution."
+      ]
+    },
+    {
+      "id": "repo-03",
+      "code": "REPO_03",
+      "name": "ecg-anomaly-detection-autoencoders",
+      "repoUrl": "https://github.com/alipmirzaei/ecg-anomaly-detection-autoencoders",
+      "focus": "Time-Series",
+      "description": "Semi-supervised ECG cardiac arrhythmia anomaly detection with deep autoencoders on ECG5000",
+      "stack": [
+        "PyTorch",
+        "Autoencoders",
+        "Scipy",
+        "NumPy"
+      ],
+      "iconType": "timeseries",
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "updatedAt": "2026-11-28T21:24:24Z",
+      "isAutoSynced": false,
+      "metrics": [
+        {
+          "label": "ROC-AUC",
+          "value": "98.2%"
+        },
+        {
+          "label": "LATENT DIM",
+          "value": "32"
+        },
+        {
+          "label": "MSE LOSS",
+          "value": "0.0078"
+        },
+        {
+          "label": "SIGNAL",
+          "value": "12-Lead ECG"
+        }
+      ],
+      "telemetryLogs": [
+        "[SIGNAL] Ingesting 12-lead continuous ECG voltage recordings... OK",
+        "[PREPROCESS] Bandpass filtering (0.5Hz - 45Hz) & Z-score normalization applied",
+        "[AUTOENCODER] Compressing 1D physiological time-series into bottleneck latent z (dim=32)",
+        "[RECONSTRUCT] Calculating dynamic Mean Squared Error (MSE) reconstruction envelope",
+        "[ANOMALY] Irregular arrhythmia pulses flagged with 98.2% ROC-AUC score."
+      ],
+      "keyHighlights": [
+        "Constructed deep 1D Convolutional Autoencoder architectures tailored for continuous physiological waveforms.",
+        "Formulated reconstruction error thresholding for automated arrhythmia and artifact identification.",
+        "Applied SciPy digital signal filtering and wavelet decomposition for baseline drift removal."
+      ]
+    },
+    {
+      "id": "repo-04",
+      "code": "REPO_04",
+      "name": "transformer-custom-lora-classification",
+      "repoUrl": "https://github.com/alipmirzaei/transformer-custom-lora-classification",
+      "focus": "NLP & LLMs",
+      "description": "Custom PyTorch LoRA implementation for Transformer text classification & few-shot PEFT on AG News",
+      "stack": [
+        "PyTorch",
+        "Transformers",
+        "LoRA",
+        "HuggingFace"
+      ],
+      "iconType": "nlp",
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "updatedAt": "2026-11-28T21:24:15Z",
+      "isAutoSynced": false,
+      "metrics": [
+        {
+          "label": "TRAINABLE",
+          "value": "< 1.0%"
+        },
+        {
+          "label": "RANK (r)",
+          "value": "8 / 16"
+        },
+        {
+          "label": "MEM SAVINGS",
+          "value": "64%"
+        },
+        {
+          "label": "ADAPTER",
+          "value": "Custom LoRA"
+        }
+      ],
+      "telemetryLogs": [
+        "[INIT] Loading Pretrained Transformer backbone in FP16... OK",
+        "[LORA] Injected custom low-rank matrices A (d x r) and B (r x k) into Q & V projections",
+        "[FREEZE] Base model backbone frozen (125M parameters locked)",
+        "[TRAIN] Trainable LoRA parameter count: 1.2M (0.96% of total)",
+        "[BENCH] Memory footprint reduced by 64% during gradient backprop",
+        "[EVAL] Downstream classification F1 score matches full fine-tuning (92.4%)."
+      ],
+      "keyHighlights": [
+        "Implemented custom mathematical low-rank matrix decomposition (W = W_0 + B x A) from scratch in PyTorch.",
+        "Drastically reduced training VRAM memory requirements by 64% while freezing foundational weights.",
+        "Achieved classification performance parity with full fine-tuning with less than 1% trainable parameters."
+      ]
+    },
+    {
+      "id": "repo-05",
+      "code": "REPO_05",
+      "name": "vit-vs-cnn-plant-pathology",
+      "repoUrl": "https://github.com/alipmirzaei/vit-vs-cnn-plant-pathology",
+      "focus": "Computer Vision",
+      "description": "Comparative evaluation of Vision Transformers (ViT-B/16) vs. ResNet-50 on PlantVillage pathology",
+      "stack": [
+        "PyTorch",
+        "ViT",
+        "ResNet",
+        "Albumentations"
+      ],
+      "iconType": "vision",
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "updatedAt": "2026-11-28T21:24:18Z",
+      "isAutoSynced": false,
+      "metrics": [
+        {
+          "label": "ACCURACY",
+          "value": "96.8%"
+        },
+        {
+          "label": "PATCH SIZE",
+          "value": "16x16"
+        },
+        {
+          "label": "BACKBONES",
+          "value": "ViT vs ResNet"
+        },
+        {
+          "label": "FRAMEWORK",
+          "value": "PyTorch"
+        }
+      ],
+      "telemetryLogs": [
+        "[DATASET] Loading Plant Pathology image tensors (224x224)... OK",
+        "[MODEL_A] Initializing ViT-Base patch embedding (patch_size=16)... OK",
+        "[MODEL_B] Initializing ResNet-50 residual convolutional backbone... OK",
+        "[AUGMENT] Applying Albumentations random affine & color jitter transforms",
+        "[EVAL] ViT Top-1 Accuracy: 96.8% | ResNet-50 Top-1: 94.2%",
+        "[STATUS] Statistical significance test verified (p < 0.01)."
+      ],
+      "keyHighlights": [
+        "Empirical benchmarking of global self-attention (ViT) against local convolutional priors (ResNet).",
+        "Integrated advanced augmentation pipeline with Albumentations to mitigate overfitting on specialized datasets.",
+        "Comprehensive analysis of attention maps revealing disease-lesion localized activations."
+      ]
+    },
+    {
+      "id": "repo-06",
+      "code": "REPO_06",
+      "name": "weather-forecasting-rnn-autoformer",
+      "repoUrl": "https://github.com/alipmirzaei/weather-forecasting-rnn-autoformer",
+      "focus": "Time-Series",
+      "description": "Multivariate weather forecasting with RNNs and Autoformer Auto-Correlation on Jena Climate",
+      "stack": [
+        "PyTorch",
+        "Autoformer",
+        "LSTM",
+        "Pandas"
+      ],
+      "iconType": "weather",
+      "stars": 0,
+      "forks": 0,
+      "language": "Jupyter Notebook",
+      "updatedAt": "2026-11-28T21:24:21Z",
+      "isAutoSynced": false,
+      "metrics": [
+        {
+          "label": "HORIZON",
+          "value": "168h+"
+        },
+        {
+          "label": "RMSE DELTA",
+          "value": "-37.7%"
+        },
+        {
+          "label": "MECHANISM",
+          "value": "Auto-Correlation"
+        },
+        {
+          "label": "VARIABLES",
+          "value": "Multi-Sensor"
+        }
+      ],
+      "telemetryLogs": [
+        "[DATA] Parsing multivariate weather sensor telemetry records... OK",
+        "[DECOMPOSE] Sub-series trend-cyclical and seasonal frequency decomposition computed",
+        "[ENCODER] Autoformer computing sub-series level auto-correlation dependencies",
+        "[BENCH] Multi-horizon RMSE: Autoformer (0.038) vs LSTM (0.061) @ 168-hour forecast",
+        "[STATUS] Probabilistic confidence interval generated for temperature, humidity, pressure."
+      ],
+      "keyHighlights": [
+        "Comparative benchmarking of Autoformer architectures with Auto-Correlation against classic LSTM & GRU units.",
+        "Demonstrated 37.7% reduction in Mean Squared Error over long-sequence (168h+) multi-step forecasting horizons.",
+        "Engineered multi-variable feature normalization and lag-matrix embedding pipelines."
+      ]
+    }
+  ]
+}

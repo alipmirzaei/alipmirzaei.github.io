@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Activity,
   BookMarked,
   Bot,
+  Code2,
   Compass,
   Cpu,
   ExternalLink,
@@ -12,28 +13,25 @@ import {
   Layers,
   Search,
   Sparkles,
+  Star,
   TrendingUp,
 } from 'lucide-react';
 import { FeaturedRepo } from '../types';
 import { uiAudio } from '../utils/audio';
-import { FEATURED_REPOSITORIES, RESEARCH_INTERESTS } from '../data/portfolioData';
+import { FEATURED_REPOSITORIES, PINNED_SYNC_META, RESEARCH_INTERESTS } from '../data/portfolioData';
+import { getFocusColor } from '../data/repoTheme';
 
 interface ProjectsSectionProps {
   onInspectRepo: (repo: FeaturedRepo) => void;
 }
 
-const FOCUS_COLOR_MAP: Record<string, string> = {
-  'Computer Vision': '#3fb950',
-  'NLP & LLMs': '#a371f7',
-  'Time-Series': '#58a6ff',
-  'AI Copilot': '#f78166',
-  'Game AI & Search': '#d29922',
-};
-
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onInspectRepo }) => {
   const [activeFilter, setActiveFilter] = useState<string>('ALL');
 
-  const filters = ['ALL', 'Computer Vision', 'NLP & LLMs', 'Time-Series', 'AI Copilot', 'Game AI & Search'];
+  const filters = useMemo(() => {
+    const unique = Array.from(new Set(FEATURED_REPOSITORIES.map((r) => r.focus)));
+    return ['ALL', ...unique];
+  }, []);
 
   const filteredRepos =
     activeFilter === 'ALL'
@@ -41,6 +39,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onInspectRepo 
       : FEATURED_REPOSITORIES.filter(
           (r) => r.focus.toLowerCase().includes(activeFilter.toLowerCase()) || r.focus === activeFilter
         );
+
+  const syncedDateLabel = useMemo(() => {
+    const parsed = new Date(PINNED_SYNC_META.syncedAt);
+    if (Number.isNaN(parsed.getTime())) return null;
+    return parsed.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }, []);
 
   const renderRepoIcon = (type: FeaturedRepo['iconType']) => {
     switch (type) {
@@ -53,9 +57,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onInspectRepo 
       case 'weather':
         return <TrendingUp size={15} className="text-[#58a6ff]" aria-hidden="true" />;
       case 'copilot':
+      case 'rag':
         return <Bot size={15} className="text-[#f78166]" aria-hidden="true" />;
       case 'gameai':
         return <Compass size={15} className="text-[#d29922]" aria-hidden="true" />;
+      default:
+        return <Code2 size={15} className="text-[#79c0ff]" aria-hidden="true" />;
     }
   };
 
@@ -73,9 +80,19 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onInspectRepo 
           </h2>
         </div>
 
-        <span className="text-xs font-mono text-[var(--gh-muted)] bg-[var(--gh-surface)] border border-[var(--gh-border)] px-2.5 py-1 rounded-full">
-          {FEATURED_REPOSITORIES.length} Pinned Systems
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {syncedDateLabel && (
+            <span
+              className="text-[11px] font-mono text-[var(--gh-muted)] px-2 py-1"
+              title={`Automatically synced with pinned repositories on github.com/${PINNED_SYNC_META.username}`}
+            >
+              Synced {syncedDateLabel}
+            </span>
+          )}
+          <span className="text-xs font-mono text-[var(--gh-muted)] bg-[var(--gh-surface)] border border-[var(--gh-border)] px-2.5 py-1 rounded-full">
+            {FEATURED_REPOSITORIES.length} Pinned Systems
+          </span>
+        </div>
       </div>
 
       {/* Research Focus & Interests Summary Grid */}
@@ -162,7 +179,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onInspectRepo 
       {/* Pinned Repositories Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {filteredRepos.map((repo) => {
-          const dotColor = FOCUS_COLOR_MAP[repo.focus] || '#58a6ff';
+          const dotColor = getFocusColor(repo.focus);
           return (
             <article
               key={repo.id}
@@ -229,14 +246,25 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({ onInspectRepo 
 
               {/* Card Footer: Language Dot + Inspect & GitHub Actions */}
               <div className="pt-3 border-t border-[var(--gh-border-muted)] mt-auto flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 text-xs text-[var(--gh-muted)] min-w-0">
-                  {renderRepoIcon(repo.iconType)}
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: dotColor }}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{repo.focus}</span>
+                <div className="flex items-center gap-2 text-xs text-[var(--gh-muted)] min-w-0">
+                  <span className="inline-flex items-center gap-1.5 min-w-0">
+                    {renderRepoIcon(repo.iconType)}
+                    <span
+                      className="w-2.5 h-2.5 rounded-full shrink-0"
+                      style={{ backgroundColor: dotColor }}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{repo.focus}</span>
+                  </span>
+                  {typeof repo.stars === 'number' && repo.stars > 0 && (
+                    <span
+                      className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--gh-muted)] shrink-0"
+                      title={`${repo.stars} GitHub stars`}
+                    >
+                      <Star size={12} className="text-[#d29922]" aria-hidden="true" />
+                      <span>{repo.stars}</span>
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0">

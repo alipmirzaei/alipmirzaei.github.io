@@ -12,19 +12,12 @@ import {
 } from 'lucide-react';
 import { uiAudio } from '../utils/audio';
 import { BIO_DATA, FEATURED_REPOSITORIES } from '../data/portfolioData';
+import { getFocusColor } from '../data/repoTheme';
 import { LivingAvatar } from './LivingAvatar';
 
 interface HeroSectionProps {
   onOpenSearch: () => void;
 }
-
-const DOMAIN_COLORS: Record<string, string> = {
-  'Time-Series': '#58a6ff',
-  'Computer Vision': '#3fb950',
-  'NLP & LLMs': '#a371f7',
-  'AI Copilot': '#f78166',
-  'Game AI & Search': '#d29922',
-};
 
 export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenSearch }) => {
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -53,7 +46,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenSearch }) => {
       focus,
       count,
       percent: Math.round((count / total) * 1000) / 10,
-      color: DOMAIN_COLORS[focus] || '#58a6ff',
+      color: getFocusColor(focus),
     }));
   }, []);
 
